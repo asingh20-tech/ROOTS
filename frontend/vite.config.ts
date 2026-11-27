@@ -8,6 +8,7 @@ export default defineConfig(({ mode }) => ({
   test: { setupFiles: ["./src/test/setup.ts"] },
   build: { rollupOptions: { input: { main: "index.html", inviteQr: "invite-qr.html" } } },
   publicDir: "./static",
+  base: "/", // absolute asset URLs so deep links like /family-tree/3 load correctly
   //proxy api request to the backend (Django)
   server: {
     port: 5173,
