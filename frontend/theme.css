@@ -3,55 +3,73 @@
   border-color: #998e79;
   color: #354536;
 }
-.theme-toggle[aria-pressed="true"] { background: var(--card); border-color: var(--accent); color: var(--canvas); }
+.theme-toggle[aria-pressed="true"] { background: var(--card); border-color: var(--accent); color: var(--on-accent); }
 .theme-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
-/* The route marker also scopes dialogs portalled to body. Group the existing
-   Tailwind colors here so individual cards and forms share the same palette. */
+/* The route marker also scopes dialogs portalled to body. */
 body:has(.roots-dark-page) {
   color-scheme: dark;
-  /* Classic Chrome WebUI palette: chromium/src/ui/webui/resources/cr_elements/shared_vars_css.html */
-  --canvas: #202124;
-  --card: #292a2d;
-  --hover: #3c4043;
-  --line: #5f6368;
-  --ink: #e8eaed;
-  --muted: #9aa0a6;
-  --accent: #8ab4f8;
+  /* Sage and warm charcoal: the botanical light theme, at dusk. */
+  --canvas: #171c18;
+  --card: #232b25;
+  --hover: #2d372f;
+  --line: #3b493d;
+  --ink: #eae8df;
+  --muted: #a4aea1;
+  --accent: #a3bd91;
+  --accent-hover: #b8cea8;
+  --on-accent: #172019;
+  --gold: #c5ad7d;
+  --danger: #e59a85;
   --tree-grid: var(--line);
-  --tree-connector: var(--muted);
+  --tree-connector: #7d8b79;
   background: var(--canvas);
   color: var(--ink);
 
-  & :is(.bg-roots-canvas, [class~="bg-[#f6f4ee]"]) { background-color: var(--canvas); }
-  & :is(.bg-white, .roots-field, .roots-dialog-panel, [class~="bg-[#fffdf9]"], [class~="bg-[#fcfbf8]"]) { background-color: var(--card); }
-  & :is(header.bg-white, .bg-roots-surface, [class~="bg-[#e8e2d4]"]) { background-color: var(--card); }
-  & :is([class~="bg-[#ece9e0]"], [class~="bg-[#f0ebdf]"], [class~="bg-[#e8ede3]"], [class~="bg-[#f6f1e7]"], [class~="bg-[#f2f6ed]"], [class~="bg-[#f6f9f3]"]) { background-color: var(--hover); }
-  & :is(.roots-btn-primary, [class~="bg-[#355b43]"]) { background-color: var(--accent); color: var(--canvas); }
-  & :is([class~="bg-[#f7ece6]"], [class~="bg-[#fbf3ef]"]) { background-color: rgb(242 139 130 / 12%); }
+  /* roots-* Tailwind tokens (tailwind.config.js), as RGB channels. */
+  --roots-ink: 234 232 223;
+  --roots-muted: 164 174 161;
+  --roots-faint: 125 137 122;
+  --roots-line: 59 73 61;
+  --roots-surface: 35 43 37;
+  --roots-canvas: 23 28 24;
+  --roots-paper: 35 43 37;
+  --roots-forest: 163 189 145;
+  --roots-forest-deep: 184 206 168;
+  --roots-gold: 197 173 125;
+  --roots-error: 229 154 133;
 
-  & :is(.text-roots-ink, .roots-field, [class~="text-[#272522]"], [class~="text-[#283b30]"]) { color: var(--ink); }
-  & :is(.text-roots-muted, .text-roots-faint, .roots-label, [class~="text-[#7b8177]"], [class~="text-[#6f6550]"], [class~="text-[#5f655b]"]) { color: var(--muted); }
+  /* Workspace screens still use literal hex classes; map them onto the palette. */
+  & [class~="bg-[#f6f4ee]"] { background-color: var(--canvas); }
+  & :is(.bg-white, .roots-dialog-panel, [class~="bg-[#fffdf9]"], [class~="bg-[#fcfbf8]"], [class~="bg-[#e8e2d4]"]) { background-color: var(--card); }
+  & :is([class~="bg-[#ece9e0]"], [class~="bg-[#f0ebdf]"], [class~="bg-[#e8ede3]"], [class~="bg-[#f6f1e7]"], [class~="bg-[#f2f6ed]"], [class~="bg-[#f6f9f3]"]) { background-color: var(--hover); }
+  & :is(.roots-btn-primary, [class~="bg-[#355b43]"]) { background-color: var(--accent); color: var(--on-accent); }
+  & :is([class~="bg-[#f7ece6]"], [class~="bg-[#fbf3ef]"]) { background-color: rgb(229 154 133 / 12%); }
+
+  & :is([class~="text-[#272522]"], [class~="text-[#283b30]"]) { color: var(--ink); }
+  & :is([class~="text-[#7b8177]"], [class~="text-[#6f6550]"], [class~="text-[#5f655b]"]) { color: var(--muted); }
   & :is(.roots-btn-secondary, [class~="text-[#355b43]"], [class~="text-[#617b58]"], [class~="text-[#3d4f3b]"]) { color: var(--accent); }
-  & :is(.text-roots-error, [class~="text-[#8a3f2c]"], [class~="text-[#704536]"]) { color: #f28b82; }
-  & [class~="bg-roots-forest/50"] { background-color: var(--line); }
+  & :is([class~="text-[#8a3f2c]"], [class~="text-[#704536]"]) { color: var(--danger); }
   & :is([class~="bg-[#283b30]/30"], [class~="bg-[#2e3b2c]/40"]) { background-color: rgb(0 0 0 / 60%); }
   & ::placeholder { color: var(--muted); }
 
-  & :is(.border-roots-line, .roots-field, .roots-btn-secondary, [class~="border-roots-line/70"], [class~="border-[#dedcd2]"], [class~="border-[#ece9e0]"], [class~="border-[#f1efe8]"], [class~="border-[#cfcabd]"], [class~="border-[#e8d4cb]"], [class~="border-[#b0a48e]"]) { border-color: var(--line); }
+  & :is(.roots-btn-secondary, [class~="border-[#dedcd2]"], [class~="border-[#ece9e0]"], [class~="border-[#f1efe8]"], [class~="border-[#cfcabd]"], [class~="border-[#e8d4cb]"], [class~="border-[#b0a48e]"]) { border-color: var(--line); }
   & :is([class~="border-[#355b43]"], .roots-btn-secondary:hover) { border-color: var(--accent); }
   & :is(.roots-field, input, select, textarea):focus { border-color: var(--accent); }
-  & [aria-invalid="true"] { border-color: #f28b82; }
+  & [aria-invalid="true"] { border-color: var(--danger); }
   & :focus-visible { outline-color: var(--accent); }
+  & [class*="ring-[#355b43]"] { --tw-ring-color: var(--accent); }
   & .theme-toggle:focus-visible { outline-color: var(--accent); }
   & :is([class*="hover:bg-[#f"], [class*="hover:bg-[#d"], .roots-btn-secondary, [class~="hover:bg-white"], [class~="hover:bg-roots-paper"]):hover,
   & [class*="focus-visible:bg-"]:focus-visible,
   & [class*="aria-expanded:bg-"][aria-expanded="true"] { background-color: var(--hover); }
-  & :is(.roots-btn-primary, [class~="hover:bg-[#2b4a37]"]):hover { background-color: #aecbfa; }
+  & :is(.roots-btn-primary, [class~="hover:bg-[#2b4a37]"]):hover { background-color: var(--accent-hover); }
   & [class*="hover:text-"]:hover { color: var(--ink); }
   & [class*="file:bg-"]::file-selector-button { background: var(--hover); color: var(--accent); }
   & img:is([src^="/img/vector-"], [src="/img/close.svg"], [src^="/img/relationship-heart-"]) { filter: brightness(0) invert(88%); }
-  & .generative-tree { filter: grayscale(1) invert(1) contrast(1.25); mix-blend-mode: screen; }
-  & img[src="/img/roots-tree-emblem-1.png"] { filter: grayscale(1) brightness(.75); }
-  & .theme-toggle span { background: var(--accent); }
+  /* Canvas trees are transparent: lift the walnut and sage so they read on charcoal. */
+  & .generative-tree { filter: brightness(1.35) saturate(0.9); }
+  /* Brown line-art logos (transparent PNGs) re-tinted to the gold accent. */
+  & img:is([src="/img/roots-tree-emblem-1.png"], [src="/img/tree-logo-2.png"]) { filter: invert(1) sepia(1) saturate(1.3) brightness(0.85); }
+  & .theme-toggle span { background: var(--accent); color: var(--on-accent); }
 }

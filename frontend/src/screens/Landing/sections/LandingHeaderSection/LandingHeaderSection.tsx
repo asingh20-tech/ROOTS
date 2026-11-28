@@ -10,7 +10,7 @@ export const LandingHeaderSection = (): JSX.Element => {
 
   return (
     <header
-      className="relative flex h-[112px] w-full shrink-0 items-center border-b-2 border-roots-line bg-roots-surface pr-4 sm:h-[168px] sm:pr-8 lg:h-[220px] lg:pr-12"
+      className="relative flex h-[112px] max-[520px]:h-[128px] w-full shrink-0 items-center border-b-2 border-roots-line bg-roots-surface pr-4 sm:h-[168px] sm:pr-8 lg:h-[220px] lg:pr-12"
       aria-label="Roots site header"
     >
       <div className="relative h-full w-[96px] shrink-0 bg-[#e8e2d4] sm:w-[196px] lg:w-[258px]">
@@ -20,11 +20,11 @@ export const LandingHeaderSection = (): JSX.Element => {
           alt="Roots tree emblem"
         />
       </div>
-      <div className="pointer-events-none absolute inset-x-0 max-[520px]:top-2 flex min-w-0 flex-col items-center justify-center gap-1.5 px-3 text-center">
+      <div className="pointer-events-none absolute inset-x-0 max-[520px]:left-[96px] max-[520px]:top-2 flex min-w-0 flex-col items-center justify-center gap-1.5 px-3 text-center">
         <h1 className="font-display text-[34px] font-normal leading-none tracking-[4px] text-roots-ink sm:text-[48px] sm:tracking-[6px] lg:text-[64px] lg:tracking-[8px]">
           ROOTS
         </h1>
-        <p className="mt-1 max-w-[48vw] text-[9px] font-normal leading-snug tracking-[2px] text-roots-muted sm:text-[11px] sm:tracking-[2.5px] lg:mt-2 lg:text-[13px] lg:tracking-[3px]">
+        <p className="mt-1 max-w-[48vw] max-[520px]:max-w-none max-[520px]:tracking-[1.5px] text-[9px] font-normal leading-snug tracking-[2px] text-roots-muted sm:text-[11px] sm:tracking-[2.5px] lg:mt-2 lg:text-[13px] lg:tracking-[3px]">
           YOUR FAMILY STORY BEGINS HERE
         </p>
       </div>

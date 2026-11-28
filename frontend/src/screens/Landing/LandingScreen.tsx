@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { MouseEvent, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AuthRedirectState, useAuth } from "../../auth/AuthProvider";
 import { CreateTreeModal } from "../../components/CreateTreeModal/CreateTreeModal";
 import { FamilyTree } from "../../services/trees";
 import { LandingHeaderSection } from "./sections/LandingHeaderSection/LandingHeaderSection";
 import { LandingHeroSection } from "./sections/LandingHeroSection/LandingHeroSection";
+import { LandingInfoSections } from "./sections/LandingInfoSections/LandingInfoSections";
 
 export const LandingScreen = (): JSX.Element => {
   const { status } = useAuth();
@@ -13,7 +14,9 @@ export const LandingScreen = (): JSX.Element => {
   const [isCreateTreeOpen, setIsCreateTreeOpen] = useState(false);
   // Create Tree pressed while the session check is still in flight.
   const [createPending, setCreatePending] = useState(false);
-  const createButtonRef = useRef<HTMLButtonElement>(null);
+  // The Create button (hero or closing call to action) that opened the
+  // dialog gets focus back when it closes.
+  const createButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const resumeIntent = (location.state as AuthRedirectState | null)?.intent;
 
@@ -34,7 +37,8 @@ export const LandingScreen = (): JSX.Element => {
     }
   }, [status, createPending, resumeIntent, navigate]);
 
-  const handleCreateTree = () => {
+  const handleCreateTree = (event: MouseEvent<HTMLButtonElement>) => {
+    createButtonRef.current = event.currentTarget;
     if (status === "authenticated") setIsCreateTreeOpen(true);
     else setCreatePending(true);
   };
@@ -45,12 +49,12 @@ export const LandingScreen = (): JSX.Element => {
   };
 
   return (
-    <div className="flex min-h-screen min-h-[100dvh] w-full flex-col bg-roots-canvas font-body text-roots-ink">
+    <div className="flex min-h-screen min-h-[100dvh] w-full flex-col overflow-x-clip bg-roots-canvas font-body text-roots-ink">
       <LandingHeaderSection />
-      <LandingHeroSection
-        onCreateTree={handleCreateTree}
-        createButtonRef={createButtonRef}
-      />
+      <main className="flex-1">
+        <LandingHeroSection onCreateTree={handleCreateTree} />
+        <LandingInfoSections onCreateTree={handleCreateTree} />
+      </main>
       <CreateTreeModal
         open={isCreateTreeOpen}
         onClose={() => setIsCreateTreeOpen(false)}

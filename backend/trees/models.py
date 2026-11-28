@@ -339,8 +339,42 @@ class FamilyMember(models.Model):
             return super().delete(*args, **kwargs)
 
     def clean(self):
+        # FR-16: dates stay optional, but a known date can't be in the future.
+        today = timezone.localdate()
+        future = {
+            field: f"{label} cannot be in the future."
+            for field, label in (("birth_date", "Birth date"), ("death_date", "Death date"))
+            if getattr(self, field) and getattr(self, field) > today
+        }
+        if future:
+            raise ValidationError(future)
         if self.birth_date and self.death_date and self.death_date < self.birth_date:
             raise ValidationError({"death_date": "Death date cannot be before birth date."})
+        if self.birth_date and self.pk:
+            # FR-17: a new birth date must keep every saved parent born before
+            # their child. Locking this row serialises the check with
+            # Relationship.clean(), which locks both members.
+            saved = (
+                FamilyMember.objects.select_for_update()
+                .filter(pk=self.pk).values_list("birth_date", flat=True).first()
+            )
+            if saved == self.birth_date:
+                return
+            conflict = (
+                Relationship.objects.filter(relationship_type__in=PARENT_TYPES)
+                .filter(
+                    Q(member2_id=self.pk, member1__birth_date__gte=self.birth_date)
+                    | Q(member1_id=self.pk, member2__birth_date__lte=self.birth_date)
+                )
+                .select_related("member1", "member2").first()
+            )
+            if conflict:
+                is_child = conflict.member2_id == self.pk
+                other = conflict.member1 if is_child else conflict.member2
+                raise ValidationError({"birth_date": (
+                    "This birth date conflicts with an existing parent-child relationship: "
+                    f"{other} is recorded as their {'parent' if is_child else 'child'}."
+                )})
 
 # Also, using save(update_fields=...) can leave the incremented version unsaved unless version is included.
 
@@ -461,6 +495,21 @@ class Relationship(models.Model):
             self.member1_id, self.tree_id, exclude_pk=self.pk
         ):
             raise ValidationError("This relationship would make a member their own ancestor.")
+        # FR-17: when both birth dates are known the parent must be born first.
+        # Read (and lock) the saved dates so a concurrent birth-date edit can't
+        # slip past; FamilyMember.clean() checks the other direction.
+        if self.relationship_type in PARENT_TYPES:
+            born = dict(
+                FamilyMember.objects.select_for_update()
+                .filter(pk__in=[self.member1_id, self.member2_id])
+                .order_by("pk").values_list("pk", "birth_date")
+            )
+            parent_born, child_born = born.get(self.member1_id), born.get(self.member2_id)
+            if parent_born and child_born and parent_born >= child_born:
+                raise ValidationError(
+                    f"A parent must be born before their child. {self.member1} (born "
+                    f"{parent_born}) is not older than {self.member2} (born {child_born})."
+                )
 
     @classmethod
     def ancestor_ids(cls, member_id, tree_id, exclude_pk=None):

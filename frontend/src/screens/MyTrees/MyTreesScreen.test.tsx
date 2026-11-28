@@ -152,7 +152,7 @@ describe("My Trees dashboard", () => {
     fakeTreeApi({ trees: [owned] });
     renderAt("/my-trees");
     fireEvent.click(await screen.findByRole("link", { name: /back to home/i }));
-    expect(await screen.findByRole("heading", { name: "Begin Your Family Tree" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Every Family Has a Story. Let Yours Grow." })).toBeInTheDocument();
   });
 
   it("requires sign-in", async () => {
