@@ -5,6 +5,7 @@ import { defineConfig } from "vite";
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
   plugins: [react(), mode === "development" && screenGraphPlugin()],
+  test: { setupFiles: ["./src/test/setup.ts"] },
   build: { rollupOptions: { input: { main: "index.html", inviteQr: "invite-qr.html" } } },
   publicDir: "./static",
   base: "/", // absolute asset URLs so deep links like /family-tree/3 load correctly
