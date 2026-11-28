@@ -53,6 +53,8 @@ export const MemberFormDialog = ({
   const formRef = useRef<HTMLFormElement>(null);
 
   const isEdit = Boolean(member);
+  // Local date as YYYY-MM-DD; dates stay optional but can't be in the future.
+  const today = new Date().toLocaleDateString("en-CA");
 
   const update = (field: keyof typeof values) => (value: string) => {
     setValues((current) => ({ ...current, [field]: value }));
@@ -64,7 +66,9 @@ export const MemberFormDialog = ({
     const next: FieldErrors = {};
     if (!values.first_name.trim()) next.first_name = "Enter a first name.";
     if (!values.last_name.trim()) next.last_name = "Enter a last name.";
-    if (values.birth_date && values.death_date && values.death_date < values.birth_date) {
+    if (values.birth_date > today) next.birth_date = "Birth date cannot be in the future.";
+    if (values.death_date > today) next.death_date = "Death date cannot be in the future.";
+    else if (values.birth_date && values.death_date && values.death_date < values.birth_date) {
       next.death_date = "Death date cannot be before the birth date.";
     }
     return next;
@@ -145,7 +149,7 @@ export const MemberFormDialog = ({
         type="date"
         value={values[field]}
         min={field === "death_date" ? values.birth_date || undefined : undefined}
-        max={field === "birth_date" ? values.death_date || undefined : undefined}
+        max={field === "birth_date" ? values.death_date || today : today}
         onChange={(event) => update(field)(event.target.value)}
         aria-invalid={errors[field] ? true : undefined}
         aria-describedby={errors[field] ? `${field}-error` : undefined}

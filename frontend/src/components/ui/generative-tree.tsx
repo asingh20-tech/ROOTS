@@ -12,7 +12,6 @@ import generativeTreeSource from "./generative-tree-utils/generative-tree.html?r
 export type GenerativeTreeProps = {
   speed?: number;
   size?: number;
-  anchorX?: number;
   particleAmount?: number;
   opacity?: number;
   hue?: number;
@@ -36,14 +35,14 @@ function clamp(value: number, minimum: number, maximum: number) {
   return Math.min(maximum, Math.max(minimum, value));
 }
 
-function buildFocusedDocument(size: number, particleAmount: number, anchorX: number) {
+function buildFocusedDocument(size: number, particleAmount: number) {
   const particleCount = Math.max(
     0,
     Math.round(50 * clamp(particleAmount, 0, 2)),
   );
   const treePadding = 1 / clamp(size, 0.65, 1.5);
   const focusStyles = `<style data-generative-tree-focus>
-html, body, canvas { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #f5f0e8; }
+html, body, canvas { width: 100%; height: 100%; margin: 0; overflow: hidden; background: transparent; color-scheme: light; }
 .label { display: none !important; }
 </style>`;
   const controls = `<script data-generative-tree-controls>
@@ -78,10 +77,9 @@ html, body, canvas { width: 100%; height: 100%; margin: 0; overflow: hidden; bac
   return (
     generativeTreeSource
       .replace(/<script[^>]+cloudflareinsights\.com[^>]*><\/script>/gi, "")
-      // Match the ROOTS canvas color in both the iframe and painted scene.
-      .replace(/ctx\.fillStyle = '#0a0a0a';/g, "ctx.fillStyle = '#f5f0e8';")
+      // Transparent scene: the page background (light or dark) shows through.
+      .replace(/ctx\.fillStyle = '#0a0a0a';/g, "ctx.fillStyle = 'rgba(0, 0, 0, 0)';")
       .replace("'rgba(4, 4, 4, 0.3)'", "'rgba(4, 4, 4, 0)'")
-      .replace("const TREE_ANCHOR = 0.5;", `const TREE_ANCHOR = ${clamp(anchorX, 0, 1)};`)
       .replace("</head>", `${focusStyles}${controls}</head>`)
       // Reach the full branching canopy quickly (and hold it long) so the tree is
       // fully formed on screen — a bare early-growth stalk is not representative.
@@ -139,7 +137,6 @@ html, body, canvas { width: 100%; height: 100%; margin: 0; overflow: hidden; bac
 export default function GenerativeTree({
   speed = GENERATIVE_TREE_DEFAULTS.speed,
   size = GENERATIVE_TREE_DEFAULTS.size,
-  anchorX = 0.5,
   particleAmount = GENERATIVE_TREE_DEFAULTS.particleAmount,
   opacity = GENERATIVE_TREE_DEFAULTS.opacity,
   hue = GENERATIVE_TREE_DEFAULTS.hue,
@@ -156,8 +153,8 @@ export default function GenerativeTree({
   const safeSpeed = clamp(speed, 0, 3);
   const paused = !hostVisible || !documentVisible || safeSpeed === 0;
   const source = useMemo(
-    () => buildFocusedDocument(size, particleAmount, anchorX),
-    [particleAmount, size, anchorX],
+    () => buildFocusedDocument(size, particleAmount),
+    [particleAmount, size],
   );
 
   const postControls = useCallback(() => {
@@ -199,7 +196,7 @@ export default function GenerativeTree({
         position: "relative",
         width: "100%",
         height: "100%",
-        background: "#f5f0e8",
+        // Interactive: hover pushes the tree with wind, click/tap shakes it.
         pointerEvents: "auto",
         ...style,
       }}
@@ -219,7 +216,9 @@ export default function GenerativeTree({
           width: "100%",
           height: "100%",
           border: 0,
-          background: "#f5f0e8",
+          background: "transparent",
+          // Same scheme as the srcDoc root, so Chrome keeps the frame transparent.
+          colorScheme: "light",
           opacity: clamp(opacity, 0.05, 1),
           filter: `hue-rotate(${clamp(hue, -180, 180)}deg) saturate(${clamp(saturation, 0, 2)}) brightness(${clamp(brightness, 0.35, 1.8)})`,
         }}

@@ -2,7 +2,8 @@
 // Direction follows trees/serializers.py RelationshipSerializer: the request
 // reads "first member is the <type> of second member". CHILD is stored by
 // Django as the reversed PARENT; it rejects self-links, ancestor cycles,
-// duplicates and marriage dates on non-spouse links with a 400.
+// duplicates, a parent not born before their child (when both dates are
+// known) and marriage dates on non-spouse links with a 400.
 import { FormEvent, useMemo, useRef, useState } from "react";
 import {
   Dialog,

@@ -732,7 +732,7 @@ describe("Visualizer", () => {
     expect(await screen.findByText("TU")).toBeInTheDocument(); // real initials
     fireEvent.click(screen.getByRole("button", { name: /my account/i }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
-    expect(await screen.findByRole("heading", { name: "Begin Your Family Tree" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Every Family Has a Story. Let Yours Grow." })).toBeInTheDocument();
     expect(api.calls).toContainEqual(expect.objectContaining({ method: "POST", url: "/api/logout/" }));
   });
 });

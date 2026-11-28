@@ -1,110 +1,75 @@
-import { RefObject } from "react";
+import { Eye, GitBranch } from "lucide-react";
+import { MouseEvent } from "react";
 import { Link } from "react-router-dom";
 import { GenerativeTree } from "../../../../components/ui/generative-tree";
 
 type LandingHeroSectionProps = {
-  onCreateTree: () => void;
-  createButtonRef?: RefObject<HTMLButtonElement>;
+  onCreateTree: (event: MouseEvent<HTMLButtonElement>) => void;
 };
 
-const BranchIcon = () => (
-  <svg
-    width="18"
-    height="18"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.7"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
+// Each tree fills its own box and stays centred in it, so the box decides
+// where the tree sits. Boxes hug the outer edges and are never wider than a
+// tree of their height needs (~0.9x), so a wider screen or browser zoom
+// moves nothing toward the centre. Below lg they form a band under the
+// buttons; from lg they sit in the gutters beside the 640px text column, so
+// the interactive trees never sit over the text or buttons.
+const treeBoxClass =
+  "absolute bottom-0 h-44 w-[min(50%,158px)] sm:h-56 sm:w-[min(50%,202px)] lg:h-full lg:w-[min(calc((100%-640px)/2),560px)]";
+
+export const LandingHeroSection = ({ onCreateTree }: LandingHeroSectionProps): JSX.Element => (
+  <section
+    aria-labelledby="landing-heading"
+    className="relative isolate flex items-center justify-center overflow-hidden px-6 pb-[200px] pt-14 sm:px-10 sm:pb-[256px] sm:pt-20 lg:min-h-[clamp(520px,72vh,680px)] lg:py-20"
   >
-    <circle cx="6" cy="19" r="2" />
-    <circle cx="18" cy="6" r="2" />
-    <path d="M6 17V5M6 13c0-4 4-5 10-6.5" />
-  </svg>
+    <div aria-hidden="true" className={`${treeBoxClass} left-0`}>
+      <GenerativeTree speed={0.8} particleAmount={0.45} />
+    </div>
+    <div aria-hidden="true" className={`${treeBoxClass} right-0`}>
+      <GenerativeTree speed={0.95} particleAmount={0.45} />
+    </div>
+
+    <div className="relative z-10 flex w-full max-w-[640px] flex-col items-center text-center">
+      <span
+        aria-hidden="true"
+        className="roots-enter mb-7 h-px w-12 bg-roots-gold/70"
+        style={{ animationDelay: "0ms" }}
+      />
+      <h2
+        id="landing-heading"
+        className="roots-enter text-balance font-display text-[36px] leading-[1.12] tracking-[-0.01em] text-roots-ink sm:text-[48px] lg:text-[56px]"
+        style={{ animationDelay: "40ms" }}
+      >
+        Every Family Has a Story. Let Yours Grow.
+      </h2>
+      <p
+        className="roots-enter mt-6 max-w-[580px] text-pretty text-[16px] leading-[1.7] text-roots-muted sm:text-[17px]"
+        style={{ animationDelay: "90ms" }}
+      >
+        Roots brings generations together in one shared space. Build your family
+        tree, explore meaningful connections, preserve precious memories, and
+        collaborate with the people who make your family unique.
+      </p>
+      <div
+        className="roots-enter mt-10 flex w-full max-w-[360px] flex-col gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:gap-4"
+        style={{ animationDelay: "140ms" }}
+      >
+        <button
+          type="button"
+          onClick={onCreateTree}
+          aria-haspopup="dialog"
+          className="roots-btn roots-btn-primary h-[52px] gap-2.5 px-8 text-[17px] sm:min-w-[200px]"
+        >
+          <GitBranch size={18} strokeWidth={1.7} aria-hidden="true" />
+          Create Tree
+        </button>
+        <Link
+          to="/my-trees"
+          className="roots-btn roots-btn-secondary h-[52px] gap-2.5 px-8 text-[17px] sm:min-w-[200px]"
+        >
+          <Eye size={18} strokeWidth={1.7} aria-hidden="true" />
+          View Tree
+        </Link>
+      </div>
+    </div>
+  </section>
 );
-
-const EyeIcon = () => (
-  <svg
-    width="18"
-    height="18"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.7"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
-    <circle cx="12" cy="12" r="2.75" />
-  </svg>
-);
-
-export const LandingHeroSection = ({
-  onCreateTree,
-  createButtonRef,
-}: LandingHeroSectionProps): JSX.Element => {
-  return (
-    <main
-      aria-labelledby="landing-heading"
-      className="relative isolate flex flex-1 items-center justify-center overflow-hidden bg-roots-canvas lg:min-h-[calc(min(70vh,680px)+96px)] px-6 pb-64 pt-16 sm:px-10 sm:pb-[304px] sm:pt-20 lg:py-20"
-    >
-      <div aria-hidden="true" className="pointer-events-auto absolute bottom-0 left-0 h-64 w-1/2 sm:h-[304px] lg:bottom-0 lg:h-[calc(min(70vh,680px)+48px)] lg:w-1/2">
-        <GenerativeTree anchorX={0.24} speed={0.8} particleAmount={0.45} />
-      </div>
-      <div aria-hidden="true" className="pointer-events-auto absolute bottom-0 right-0 h-64 w-1/2 sm:h-[304px] lg:bottom-0 lg:h-[calc(min(70vh,680px)+48px)] lg:w-1/2">
-        <GenerativeTree anchorX={0.76} speed={0.95} particleAmount={0.45} />
-      </div>
-      <div className="pointer-events-none relative z-10 flex w-full max-w-[680px] flex-col items-center text-center lg:max-w-[52%] xl:max-w-[680px]">
-        <span
-          aria-hidden="true"
-          className="roots-enter mb-8 h-px w-12 bg-roots-forest/50"
-          style={{ animationDelay: "0ms" }}
-        />
-
-        <h2
-          id="landing-heading"
-          className="roots-enter text-balance font-display text-[40px] leading-[1.1] tracking-[-0.01em] text-roots-ink sm:text-[52px] lg:text-[60px]"
-          style={{ animationDelay: "40ms" }}
-        >
-          Begin Your Family Tree
-        </h2>
-
-        <p
-          className="roots-enter mt-6 max-w-[580px] text-pretty text-[16px] leading-[1.7] text-roots-muted sm:text-[17px]"
-          style={{ animationDelay: "90ms" }}
-        >
-          ROOTS is a shared home for your family's history. Map parents,
-          partners and children across generations, keep the photos and
-          documents that tell their stories, and invite relatives to help fill
-          in the branches.
-        </p>
-
-        <div
-          className="pointer-events-auto roots-enter mt-10 flex w-full max-w-[360px] flex-col gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:gap-4"
-          style={{ animationDelay: "140ms" }}
-        >
-          <button
-            ref={createButtonRef}
-            type="button"
-            onClick={onCreateTree}
-            aria-haspopup="dialog"
-            className="roots-btn roots-btn-primary h-[52px] gap-2.5 px-8 text-[17px] sm:min-w-[200px]"
-          >
-            <BranchIcon />
-            Create Tree
-          </button>
-          <Link
-            to="/my-trees"
-            className="roots-btn roots-btn-secondary h-[52px] gap-2.5 px-8 text-[17px] sm:min-w-[200px]"
-          >
-            <EyeIcon />
-            View Tree
-          </Link>
-        </div>
-      </div>
-    </main>
-  );
-};

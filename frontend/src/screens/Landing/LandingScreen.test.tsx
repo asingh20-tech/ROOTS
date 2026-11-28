@@ -50,7 +50,7 @@ describe("Landing screen", () => {
     renderApp();
 
     expect(
-      screen.getByRole("heading", { name: "Begin Your Family Tree" }),
+      screen.getByRole("heading", { name: "Every Family Has a Story. Let Yours Grow." }),
     ).toBeInTheDocument();
     expect(
       await screen.findByRole("link", { name: /sign in/i }),

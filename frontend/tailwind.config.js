@@ -5,20 +5,16 @@ module.exports = {
   },
   theme: {
     extend: {
-      // ROOTS brand tokens (landing page + create tree dialog).
+      // ROOTS brand tokens. Values live in CSS variables (tailwind.css for
+      // light, theme.css for dark) so one palette drives every page.
       colors: {
-        roots: {
-          ink: "#2e3b2c",
-          muted: "#7a6e5c",
-          faint: "#b0a48e",
-          line: "#c8bfa8",
-          surface: "#ede8dc",
-          canvas: "#f5f0e8",
-          paper: "#faf8f4",
-          forest: "#4a5e47",
-          "forest-deep": "#3d4f3b",
-          error: "#9b4a32",
-        },
+        roots: Object.fromEntries(
+          ["ink", "muted", "faint", "line", "surface", "canvas", "paper",
+            "forest", "forest-deep", "gold", "error"].map((name) => [
+            name,
+            `rgb(var(--roots-${name}) / <alpha-value>)`,
+          ]),
+        ),
       },
       fontFamily: {
         display: ["Lora", "Georgia", "serif"],
