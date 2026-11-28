@@ -88,6 +88,8 @@ export const MemberProposalDialog = ({
   const formRef = useRef<HTMLFormElement>(null);
 
   const changed = FIELDS.filter((field) => values[field] !== baseline[field]);
+  // Local date as YYYY-MM-DD; dates stay optional but can't be in the future.
+  const today = new Date().toLocaleDateString("en-CA");
 
   const update = (field: keyof MemberValues | "notes", value: string) => {
     if (field === "notes") setNotes(value);
@@ -100,7 +102,9 @@ export const MemberProposalDialog = ({
     const next: Errors = {};
     if (!values.first_name.trim()) next.first_name = "Enter a first name.";
     if (!values.last_name.trim()) next.last_name = "Enter a last name.";
-    if (values.birth_date && values.death_date && values.death_date < values.birth_date) {
+    if (values.birth_date > today) next.birth_date = "Birth date cannot be in the future.";
+    if (values.death_date > today) next.death_date = "Death date cannot be in the future.";
+    else if (values.birth_date && values.death_date && values.death_date < values.birth_date) {
       next.death_date = "Death date cannot be before the birth date.";
     }
     if (!notes.trim()) next.notes = "Add a note for the Tree Owner.";
@@ -237,7 +241,7 @@ export const MemberProposalDialog = ({
                   type="date"
                   value={values[field]}
                   min={field === "death_date" ? values.birth_date || undefined : undefined}
-                  max={field === "birth_date" ? values.death_date || undefined : undefined}
+                  max={field === "birth_date" ? values.death_date || today : today}
                   onChange={(event) => update(field, event.target.value)}
                   className={fieldControlClass}
                 />

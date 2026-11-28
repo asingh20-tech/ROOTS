@@ -17,6 +17,19 @@
 
 :root {
   --roots-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Light palette as RGB channels (tailwind.config.js roots-*). Dark values
+     are in theme.css. */
+  --roots-ink: 46 59 44; /* #2e3b2c */
+  --roots-muted: 122 110 92; /* #7a6e5c */
+  --roots-faint: 176 164 142; /* #b0a48e */
+  --roots-line: 200 191 168; /* #c8bfa8 */
+  --roots-surface: 237 232 220; /* #ede8dc */
+  --roots-canvas: 245 240 232; /* #f5f0e8 */
+  --roots-paper: 250 248 244; /* #faf8f4 */
+  --roots-forest: 74 94 71; /* #4a5e47 */
+  --roots-forest-deep: 61 79 59; /* #3d4f3b */
+  --roots-gold: 156 128 76; /* #9c804c */
+  --roots-error: 155 74 50; /* #9b4a32 */
 }
 
 @layer components {

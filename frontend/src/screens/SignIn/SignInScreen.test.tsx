@@ -157,7 +157,7 @@ describe("Sign-in screen (Google OAuth popup)", () => {
     expect(
       await screen.findByRole(
         "heading",
-        { name: "Begin Your Family Tree" },
+        { name: "Every Family Has a Story. Let Yours Grow." },
         { timeout: 4000 },
       ),
     ).toBeInTheDocument();
@@ -195,7 +195,7 @@ describe("Sign-in screen (Google OAuth popup)", () => {
     renderSignIn({ from: "/" });
 
     expect(
-      await screen.findByRole("heading", { name: "Begin Your Family Tree" }),
+      await screen.findByRole("heading", { name: "Every Family Has a Story. Let Yours Grow." }),
     ).toBeInTheDocument();
     expect(open).not.toHaveBeenCalled();
   });
@@ -205,7 +205,7 @@ describe("Sign-in screen (Google OAuth popup)", () => {
     renderSignIn({ from: "//evil.example/steal" });
 
     expect(
-      await screen.findByRole("heading", { name: "Begin Your Family Tree" }),
+      await screen.findByRole("heading", { name: "Every Family Has a Story. Let Yours Grow." }),
     ).toBeInTheDocument();
   });
 });

@@ -31,7 +31,8 @@
 (function() {
   const canvas = document.getElementById('canvas');
   const ctx = canvas.getContext('2d');
-  let W, H;
+  // W x CH: canvas size in CSS px. H: height the tree may grow into.
+  let W, H, CH;
 
   // --- Utilities ---
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -64,14 +65,24 @@
     pctx.fillRect(0, 0, 32, 32);
   }
 
+  // Sharp at any zoom / pixel ratio: the backing store is in device pixels,
+  // drawing stays in CSS pixels. The tree already on screen is re-fitted to
+  // the new box, so it stays centred, bottom-aligned and in proportion.
   function resize() {
-    W = canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    H = Math.max(1, window.innerHeight - 48);
+    const dpr = window.devicePixelRatio || 1;
+    const oldW = W, oldH = H;
+    // W stays 0 until the frame is laid out, so startTreeWhenSized() waits
+    // instead of growing a tree in a 1x1 viewport.
+    W = window.innerWidth;
+    CH = window.innerHeight;
+    H = Math.max(1, CH - 48);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(CH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     initParticleSprite();
+    if (allBranches.length && W > 0 && CH > 0) refitTree(oldW, oldH);
   }
   window.addEventListener('resize', resize);
-  resize();
 
   // --- Particle system ---
   const PARTICLE_COUNT = 50;
@@ -165,18 +176,43 @@
   const _pad = parseFloat(new URLSearchParams(location.search).get('p')) || 1;
 
   const TREE_ANCHOR = 0.5;
+  // A grown canopy is at most ~0.9x as wide as the tree "unit" is tall, so
+  // the unit is limited by the box height and width: the tree always fits.
+  const CANOPY_RATIO = 0.9;
+  let treeUnit = 1, trunkJitter = 0;
+  function fitUnit() { return Math.max(1, Math.min(H, W / CANOPY_RATIO)); }
+
+  function refitTree(oldW, oldH) {
+    const k = fitUnit() / treeUnit;
+    treeUnit *= k;
+    for (const b of allBranches) {
+      b.length *= k;
+      b.thickness *= k;
+    }
+    const trunk = allBranches[0];
+    trunk.x0 = W * TREE_ANCHOR + trunkJitter * treeUnit;
+    trunk.y0 = CH + trunk.thickness * 0.5;
+    if (oldW > 0) {
+      for (const p of particles) {
+        p.x *= W / oldW;
+        p.y *= H / oldH;
+      }
+    }
+  }
 
   function createTree() {
     allBranches = [];
+    treeUnit = fitUnit();
+    trunkJitter = rand(-0.01, 0.01);
 
-    const trunkLen = H * rand(0.23, 0.28) / _pad;
-    const trunkThick = Math.max(8, W * 0.0084) / _pad;
+    const trunkLen = treeUnit * rand(0.23, 0.28) / _pad;
+    const trunkThick = Math.max(3, treeUnit * 0.017) / _pad;
     const trunkAngle = -Math.PI / 2 + rand(-0.05, 0.05);
 
-    const baseY = canvas.height + trunkThick * 0.5;
+    const baseY = CH + trunkThick * 0.5;
 
     allBranches.push({
-      x0: W * (W < 480 ? 0.5 : TREE_ANCHOR) + rand(-W * 0.01, W * 0.01),
+      x0: W * TREE_ANCHOR + trunkJitter * treeUnit,
       y0: baseY,
       angle: trunkAngle,
       length: trunkLen,
@@ -449,11 +485,11 @@
 
   // --- Scene ---
   function drawScene(time) {
-    ctx.clearRect(0, 0, W, canvas.height);
+    ctx.clearRect(0, 0, W, CH);
 
     // Background
     ctx.fillStyle = '#0a0a0a';
-    ctx.fillRect(0, 0, W, canvas.height);
+    ctx.fillRect(0, 0, W, CH);
 
     recalcPositions(time);
 
@@ -510,9 +546,9 @@
         break;
       }
       case 'waiting': {
-        ctx.clearRect(0, 0, W, canvas.height);
+        ctx.clearRect(0, 0, W, CH);
         ctx.fillStyle = '#0a0a0a';
-        ctx.fillRect(0, 0, W, canvas.height);
+        ctx.fillRect(0, 0, W, CH);
         waitTimer++;
         if (waitTimer >= WAIT_DURATION) {
           createTree();
@@ -545,18 +581,20 @@
   });
   canvas.addEventListener('mouseleave', function() { mouseActive = false; windForce = 0; });
   canvas.addEventListener('click', function() { shakeAmount = 1.0; });
+  // Touch wind/shake without preventDefault(), so the page still scrolls.
   canvas.addEventListener('touchstart', function(e) {
-    e.preventDefault(); mouseActive = true;
+    mouseActive = true;
     mouseX = e.touches[0].clientX; mouseY = e.touches[0].clientY;
     windForce = (mouseX - W / 2) / (W / 2);
     shakeAmount = 1.0;
   }, { passive: false });
   canvas.addEventListener('touchmove', function(e) {
-    e.preventDefault(); mouseX = e.touches[0].clientX; mouseY = e.touches[0].clientY;
+    mouseX = e.touches[0].clientX; mouseY = e.touches[0].clientY;
     windForce = (mouseX - W / 2) / (W / 2);
   }, { passive: false });
   canvas.addEventListener('touchend', function() { mouseActive = false; windForce = 0; });
 
+  resize();
   createTree();
   requestAnimationFrame(frame);
 

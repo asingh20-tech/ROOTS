@@ -369,14 +369,15 @@ class SuggestionSerializer(serializers.ModelSerializer):
         if not member_ser.is_valid():
             raise serializers.ValidationError({"proposed_data": member_ser.errors})
         clean = {k: v for k, v in member_ser.validated_data.items() if k in data}
-        preview = FamilyMember(tree=tree)
+        # Same pk as the target so clean() checks its saved relationships (FR-17).
+        preview = FamilyMember(tree=tree, pk=target.pk if target else None)
         if target:
             for field in EDITABLE_MEMBER_FIELDS:
                 setattr(preview, field, getattr(target, field))
         for field, value in clean.items():
             setattr(preview, field, value)
         try:
-            preview.clean()  # FR-16: death before birth
+            preview.clean()  # FR-16 / FR-17: future dates, death before birth, parent order
         except DjangoValidationError as exc:
             raise serializers.ValidationError({"proposed_data": _django_errors(exc)})
 
