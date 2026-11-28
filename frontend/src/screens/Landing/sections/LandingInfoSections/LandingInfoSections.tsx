@@ -11,6 +11,7 @@ import {
   Search,
   ShieldCheck,
   TreeDeciduous,
+  UserRound,
   UsersRound,
   ZoomIn,
   type LucideIcon,
@@ -134,6 +135,47 @@ const roles: Array<{ icon: LucideIcon; title: string; summary: string; abilities
     ],
   },
 ];
+
+// Our Team, in display order. To add a photo later, drop it in static/img and
+// set `photo` (plus `photoPosition` / `photoZoom` to frame the face); the circle
+// keeps the same size with or without one.
+const team: Array<{
+  name: string;
+  role: string;
+  linkedin?: string;
+  photo?: string;
+  photoPosition?: string;
+  photoZoom?: number;
+}> = [
+  {
+    name: "Aditya Raj Singh",
+    role: "Project Lead & Full-Stack Engineer",
+    linkedin: "https://www.linkedin.com/in/adityarajsingh06/",
+    photo: "/img/adi-bg.png",
+    photoPosition: "50% 0%",
+    photoZoom: 1.35,
+  },
+  {
+    name: "Brayden Smith",
+    role: "Full Stack Engineer",
+    linkedin: "https://www.linkedin.com/in/brayden-smith-3703793b0/",
+  },
+  { name: "Karen Veeraswamy", role: "Frontend Developer" },
+  {
+    name: "Ben Chauder",
+    role: "Testing & Deployment",
+    linkedin: "https://www.linkedin.com/in/benchauder/",
+    photo: "/img/ben-bg.png",
+    photoPosition: "50% 40%",
+  },
+];
+
+// Lucide has no brand icons, so the LinkedIn mark is drawn inline.
+const LinkedInIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z" />
+  </svg>
+);
 
 type LandingInfoSectionsProps = {
   onCreateTree: (event: MouseEvent<HTMLButtonElement>) => void;
@@ -262,6 +304,53 @@ export const LandingInfoSections = ({ onCreateTree }: LandingInfoSectionsProps):
           Tree Owners maintain control over their family trees, while invited
           relatives can contribute through a suggestion-based collaboration process.
         </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="team-heading" className={sectionClass}>
+      <div className={containerClass}>
+        <SectionHeading id="team-heading" eyebrow="The People Behind Roots">
+          Our Team
+        </SectionHeading>
+        <p className="-mt-4 mb-10 text-center text-[16px] leading-[1.7] text-roots-muted sm:-mt-6 sm:mb-12 sm:text-[17px]">
+          Four developers. One shared vision.
+        </p>
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {team.map(({ name, role, linkedin, photo, photoPosition, photoZoom }) => (
+            <li key={name} className={`${cardClass} flex flex-col items-center px-6 py-8 text-center`}>
+              <span className="relative grid h-32 w-32 place-items-center overflow-hidden rounded-full border border-roots-line bg-roots-surface text-roots-muted">
+                {photo ? (
+                  <img
+                    src={photo}
+                    alt={name}
+                    className="absolute inset-0 h-full w-full object-cover"
+                    style={{
+                      objectPosition: photoPosition ?? "50% 50%",
+                      // Zoom in around the face (upper middle of the circle).
+                      transform: photoZoom ? `scale(${photoZoom})` : undefined,
+                      transformOrigin: "50% 35%",
+                    }}
+                  />
+                ) : (
+                  <UserRound size={44} strokeWidth={1.4} aria-label={`${name} (photo coming soon)`} />
+                )}
+              </span>
+              <h3 className="mt-5 font-display text-[20px] leading-snug text-roots-ink">{name}</h3>
+              <p className="mt-1.5 text-[14px] leading-snug text-roots-muted">{role}</p>
+              {linkedin && (
+                <a
+                  href={linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${name} on LinkedIn (opens in a new tab)`}
+                  className="roots-press mt-4 grid h-9 w-9 place-items-center rounded-full text-roots-forest hover:bg-roots-forest/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-roots-forest"
+                >
+                  <LinkedInIcon />
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
 

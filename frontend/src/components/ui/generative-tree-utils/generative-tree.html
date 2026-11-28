@@ -577,14 +577,15 @@
   });
   canvas.addEventListener('mouseleave', function() { mouseActive = false; windForce = 0; });
   canvas.addEventListener('click', function() { shakeAmount = 1.0; });
+  // Touch wind/shake without preventDefault(), so the page still scrolls.
   canvas.addEventListener('touchstart', function(e) {
-    e.preventDefault(); mouseActive = true;
+    mouseActive = true;
     mouseX = e.touches[0].clientX; mouseY = e.touches[0].clientY;
     windForce = (mouseX - W / 2) / (W / 2);
     shakeAmount = 1.0;
   }, { passive: false });
   canvas.addEventListener('touchmove', function(e) {
-    e.preventDefault(); mouseX = e.touches[0].clientX; mouseY = e.touches[0].clientY;
+    mouseX = e.touches[0].clientX; mouseY = e.touches[0].clientY;
     windForce = (mouseX - W / 2) / (W / 2);
   }, { passive: false });
   canvas.addEventListener('touchend', function() { mouseActive = false; windForce = 0; });

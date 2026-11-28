@@ -196,8 +196,8 @@ export default function GenerativeTree({
         position: "relative",
         width: "100%",
         height: "100%",
-        // Decorative only: never take clicks, taps or touch scrolling.
-        pointerEvents: "none",
+        // Interactive: hover pushes the tree with wind, click/tap shakes it.
+        pointerEvents: "auto",
         ...style,
       }}
     >

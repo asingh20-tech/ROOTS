@@ -11,9 +11,10 @@ type LandingHeroSectionProps = {
 // where the tree sits. Boxes hug the outer edges and are never wider than a
 // tree of their height needs (~0.9x), so a wider screen or browser zoom
 // moves nothing toward the centre. Below lg they form a band under the
-// buttons; from lg they sit in the gutters beside the 640px text column.
+// buttons; from lg they sit in the gutters beside the 640px text column, so
+// the interactive trees never sit over the text or buttons.
 const treeBoxClass =
-  "pointer-events-none absolute bottom-0 h-44 w-[min(50%,158px)] sm:h-56 sm:w-[min(50%,202px)] lg:h-full lg:w-[min(calc((100%-640px)/2),560px)]";
+  "absolute bottom-0 h-44 w-[min(50%,158px)] sm:h-56 sm:w-[min(50%,202px)] lg:h-full lg:w-[min(calc((100%-640px)/2),560px)]";
 
 export const LandingHeroSection = ({ onCreateTree }: LandingHeroSectionProps): JSX.Element => (
   <section
