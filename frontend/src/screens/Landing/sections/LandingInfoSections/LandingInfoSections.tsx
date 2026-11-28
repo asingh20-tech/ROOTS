@@ -354,7 +354,7 @@ export const LandingInfoSections = ({ onCreateTree }: LandingInfoSectionsProps):
       </div>
     </section>
 
-    <section aria-labelledby="cta-heading" className={sectionClass}>
+    <section aria-labelledby="cta-heading" className={`${sectionClass} border-t border-roots-line bg-roots-surface/60`}>
       <div className="mx-auto flex max-w-[640px] flex-col items-center text-center">
         <span aria-hidden="true" className="mb-7 h-px w-12 bg-roots-gold/70" />
         <h2 id="cta-heading" className="text-balance font-display text-[32px] leading-[1.15] text-roots-ink sm:text-[44px]">

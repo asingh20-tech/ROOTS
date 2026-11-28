@@ -71,14 +71,16 @@
   function resize() {
     const dpr = window.devicePixelRatio || 1;
     const oldW = W, oldH = H;
-    W = Math.max(1, window.innerWidth);
-    CH = Math.max(1, window.innerHeight);
+    // W stays 0 until the frame is laid out, so startTreeWhenSized() waits
+    // instead of growing a tree in a 1x1 viewport.
+    W = window.innerWidth;
+    CH = window.innerHeight;
     H = Math.max(1, CH - 48);
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(CH * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     initParticleSprite();
-    if (allBranches.length) refitTree(oldW, oldH);
+    if (allBranches.length && W > 0 && CH > 0) refitTree(oldW, oldH);
   }
   window.addEventListener('resize', resize);
 
@@ -190,9 +192,11 @@
     const trunk = allBranches[0];
     trunk.x0 = W * TREE_ANCHOR + trunkJitter * treeUnit;
     trunk.y0 = CH + trunk.thickness * 0.5;
-    for (const p of particles) {
-      p.x *= W / oldW;
-      p.y *= H / oldH;
+    if (oldW > 0) {
+      for (const p of particles) {
+        p.x *= W / oldW;
+        p.y *= H / oldH;
+      }
     }
   }
 
