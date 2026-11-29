@@ -345,7 +345,7 @@ class FamilyMember(models.Model):
         if future:
             raise ValidationError(future)
         if self.birth_date and self.death_date and self.death_date < self.birth_date:
-            raise ValidationError({"death_date": "The death date cannot be earlier than the birth date."})
+            raise ValidationError({"death_date": "Death date cannot be before birth date."})
         if self.birth_date and self.pk:
             # FR-17: a new birth date must keep every saved parent born before
             # their child. Locking this row serialises the check with
@@ -495,7 +495,7 @@ class Relationship(models.Model):
             self.tree_id = self.member1.tree_id
         # DB-2: both members in the same tree as the relationship.
         if not (self.member1.tree_id == self.member2.tree_id == self.tree_id):
-            raise ValidationError("Both family members must belong to the same family tree.")
+            raise ValidationError("Both members must belong to the same family tree.")
         if self.start_date and self.relationship_type != RelationshipType.SPOUSE:
             raise ValidationError({"start_date": "Only a Spouse relationship can have a marriage date."})
         # DB-3: lock the tree row so relationship changes in one tree are
@@ -548,8 +548,10 @@ class Relationship(models.Model):
         # member1 becomes a parent of member2: everyone in `upper` becomes an
         # ancestor of everyone in `lower`.
         upper = {self.member1_id} | self._reachable(self.member1_id, parents_of)
+        # FR-17 / DB-3: the parent must not already be a descendant of the child.
+        #prevents cycles in parent-child relationships
         if self.member2_id in upper:
-            raise ValidationError("This relationship would make a family member their own ancestor.")
+            raise ValidationError("This relationship would make a member their own ancestor.")
         lower = {self.member2_id} | self._reachable(self.member2_id, children_of)
         # Reject if that would put two existing spouses on opposite sides.
         linked = upper | lower
@@ -579,7 +581,9 @@ class Relationship(models.Model):
     def _reachable(member_id, links):
         """Depth-first search: every ID reachable from member_id through links.
         `seen` stops it looping even if legacy data already contains a cycle."""
-        seen, stack = set(), [member_id]
+        seen, stack = set(), [member_id] #seen: Stores all IDs already discovered.
+                                         #stack: Stores members whose links we still need to explore.
+        #DFS guyyss
         while stack:
             for next_id in links.get(stack.pop(), []):
                 if next_id not in seen:

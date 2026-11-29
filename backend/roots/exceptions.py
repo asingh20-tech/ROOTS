@@ -25,9 +25,9 @@ CONSTRAINT_MESSAGES = {
     "relationship_not_self": "A family member cannot have a relationship with themselves.",
     "unique_relationship": "This relationship already exists.",
     "unique_parent_link": "This relationship already exists.",
-    "relationship_member1_same_tree": "Both family members must belong to the same family tree.",
-    "relationship_member2_same_tree": "Both family members must belong to the same family tree.",
-    "member_death_not_before_birth": "The death date cannot be earlier than the birth date.",
+    "relationship_member1_same_tree": "Both members must belong to the same family tree.",
+    "relationship_member2_same_tree": "Both members must belong to the same family tree.",
+    "member_death_not_before_birth": "Death date cannot be before birth date.",
 }
 
 

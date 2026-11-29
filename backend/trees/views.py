@@ -353,7 +353,7 @@ class InvitationRevokeView(TreeScopedMixin, APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-INVALID_LINK = "This invitation link is invalid or has expired."
+INVALID_LINK = "This invitation link is invalid, expired, or revoked."
 
 
 class InvitationAcceptView(APIView):
