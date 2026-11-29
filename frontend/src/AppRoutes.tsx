@@ -5,6 +5,7 @@ import { FamilyTreeScreen } from "./screens/FamilyTree";
 import { InviteScreen } from "./screens/Invite/InviteScreen";
 import { LandingScreen } from "./screens/Landing";
 import { MyTreesScreen } from "./screens/MyTrees";
+import { NotFoundScreen } from "./screens/NotFound/NotFoundScreen";
 import { SignInScreen } from "./screens/SignIn";
 
 // Old links: /family-tree?tree=<id> → /family-tree/<id>, /family-tree → My Trees.
@@ -46,6 +47,8 @@ export const AppRoutes = (): JSX.Element => (
             </RequireAuth>
           }
         />
+        {/* Unknown URLs. Keep roots/urls.py SPA_ROUTES in step with the routes above. */}
+        <Route path="*" element={<NotFoundScreen />} />
       </Route>
       <Route path="/family-tree" element={<LegacyFamilyTreeRedirect />} />
       <Route
@@ -56,7 +59,6 @@ export const AppRoutes = (): JSX.Element => (
           </RequireAuth>
         }
       />
-      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   </AuthProvider>
 );

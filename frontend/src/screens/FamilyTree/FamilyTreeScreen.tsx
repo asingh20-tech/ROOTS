@@ -6,6 +6,7 @@ import { ConfirmDialog } from "../../components/Dialog/ConfirmDialog";
 import { primaryButtonClass, secondaryButtonClass } from "../../components/Dialog/Dialog";
 import { DeleteTreeDialog } from "../../components/TreeSettings/DeleteTreeDialog";
 import { EditTreeDialog } from "../../components/TreeSettings/EditTreeDialog";
+import { usePageTitle } from "../../hooks/usePageTitle";
 import { ApiError } from "../../services/api";
 import {
   ChangeRequest,
@@ -93,6 +94,7 @@ const Notice = ({ children }: { children: ReactNode }) => (
 // /family-tree/:treeId — always loads from the URL id, so a refresh or a
 // shared link opens the same tree.
 export const FamilyTreeScreen = (): JSX.Element => {
+  usePageTitle("Family Tree — Roots");
   const { treeId: treeIdParam } = useParams();
   const treeId = /^\d+$/.test(treeIdParam ?? "") ? Number(treeIdParam) : null;
   const navigate = useNavigate();

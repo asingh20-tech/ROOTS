@@ -6,6 +6,7 @@ import { primaryButtonClass, secondaryButtonClass } from "../../components/Dialo
 import { DeleteTreeDialog } from "../../components/TreeSettings/DeleteTreeDialog";
 import { EditTreeDialog } from "../../components/TreeSettings/EditTreeDialog";
 import { TreeSettingsMenu } from "../../components/TreeSettings/TreeSettingsMenu";
+import { usePageTitle } from "../../hooks/usePageTitle";
 import { FamilyTree, listTrees } from "../../services/trees";
 
 type LoadState =
@@ -25,6 +26,7 @@ const memberCountLabel = (count: number) =>
 
 // Every tree the signed-in user owns or has joined, from GET /api/trees/.
 export const MyTreesScreen = (): JSX.Element => {
+  usePageTitle("My Family Trees — Roots");
   const navigate = useNavigate();
   const location = useLocation();
   const [state, setState] = useState<LoadState>({ kind: "loading" });

@@ -9,6 +9,7 @@ import {
   primaryButtonClass,
   secondaryButtonClass,
 } from "../../components/Dialog/Dialog";
+import { usePageTitle } from "../../hooks/usePageTitle";
 import { ApiError } from "../../services/api";
 import {
   InvitationPreview,
@@ -23,6 +24,7 @@ type State =
   | { kind: "ready"; preview: InvitationPreview };
 
 export const InviteScreen = (): JSX.Element => {
+  usePageTitle("Join a Family Tree — Roots");
   const { token = "" } = useParams();
   const navigate = useNavigate();
   const [state, setState] = useState<State>({ kind: "loading" });
