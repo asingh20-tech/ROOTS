@@ -64,7 +64,9 @@ const toApiError = async (response: Response): Promise<ApiError> => {
   }
 
   const fieldErrors: Record<string, unknown> = {};
-  let detail = response.statusText || "Request failed";
+  // Never show a raw status text such as "Internal Server Error" or "Bad
+  // Gateway" (e.g. a proxy's HTML error page); JSON bodies replace this below.
+  let detail = "Something went wrong. Please try again.";
 
   if (body && typeof body === "object" && !Array.isArray(body)) {
     for (const [key, value] of Object.entries(body)) {

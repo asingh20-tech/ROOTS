@@ -150,6 +150,8 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
     ],
+    # Plain-language errors; unexpected failures are logged, never shown (FR-20).
+    'EXCEPTION_HANDLER': 'roots.exceptions.api_exception_handler',
 }
 
 

@@ -1,5 +1,6 @@
 """URL routes for Roots. All frontend-backend traffic goes through /api/ (IR-7)."""
 import json
+import re
 
 from django.conf import settings
 from django.contrib import admin
@@ -65,13 +66,20 @@ def healthz(request):
     return HttpResponse("ok", content_type="text/plain")
 
 
+# Paths React Router renders (frontend/src/AppRoutes.tsx), incl. the legacy
+# /family-tree redirect. Anything else still gets index.html, so React shows
+# its Page Not Found screen, but with HTTP 404. Keep the two lists in step.
+SPA_ROUTES = re.compile(r"^(?:|sign-in|my-trees|family-tree(?:/[^/]+)?|invite/[^/]+)/?$")
+
+
 @transaction.non_atomic_requests
 def spa_index(request):
     """Serve the React app for every non-API route (/my-trees, /family-tree/3, /invite/...)."""
     index = settings.FRONTEND_DIST / "index.html"
     if not index.is_file():
         raise Http404("Frontend not built. Run `npm run build` in frontend/.")
-    return FileResponse(open(index, "rb"), content_type="text/html")
+    known = SPA_ROUTES.match(request.path_info.lstrip("/"))
+    return FileResponse(open(index, "rb"), content_type="text/html", status=200 if known else 404)
 
 
 urlpatterns = [

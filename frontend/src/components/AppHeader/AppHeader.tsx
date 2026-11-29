@@ -30,6 +30,13 @@ export const AppHeader = ({ current }: AppHeaderProps): JSX.Element => {
     await signOut();
   };
   const accountMenuRef = useRef<HTMLDivElement>(null);
+  const accountButtonRef = useRef<HTMLButtonElement>(null);
+  const signOutItemRef = useRef<HTMLButtonElement>(null);
+
+  // Keyboard users land on the menu's only item; Escape returns them to the button.
+  useEffect(() => {
+    if (isAccountMenuOpen) signOutItemRef.current?.focus();
+  }, [isAccountMenuOpen]);
 
   useEffect(() => {
     const handleDocumentClick = (event: MouseEvent): void => {
@@ -42,6 +49,9 @@ export const AppHeader = ({ current }: AppHeaderProps): JSX.Element => {
     };
 
     const handleKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === "Escape" && accountMenuRef.current?.contains(document.activeElement)) {
+        accountButtonRef.current?.focus();
+      }
       if (event.key === "Escape") {
         setIsAccountMenuOpen(false);
       }
@@ -65,7 +75,7 @@ export const AppHeader = ({ current }: AppHeaderProps): JSX.Element => {
       >
         <img
           className="relative w-[46px] h-[37px] sm:w-[57px] sm:h-[46px]"
-          alt="Tree logo"
+          alt=""
           src="/img/tree-logo-2.png"
         />
         <span className="relative hidden w-fit [font-family:'Lora',Helvetica] font-normal text-[#355b43] text-[32px] tracking-[-0.32px] leading-[normal] sm:inline">
@@ -102,6 +112,7 @@ export const AppHeader = ({ current }: AppHeaderProps): JSX.Element => {
         {current === "my-trees" && <ThemeToggle />}
         <div className="inline-flex items-center gap-2.5 relative flex-[0_0_auto]">
           <button
+            ref={accountButtonRef}
             className="inline-flex items-center gap-2.5 relative flex-[0_0_auto] cursor-pointer"
             type="button"
             aria-label={`My Account${user?.email ? ` (${user.email})` : ""}`}
@@ -134,8 +145,10 @@ export const AppHeader = ({ current }: AppHeaderProps): JSX.Element => {
               id="account-menu"
               className="absolute right-0 top-[50px] z-10 min-w-[150px] rounded-md border border-[#dedcd2] bg-white py-1 shadow-md"
               role="menu"
+              aria-label="My Account"
             >
               <button
+                ref={signOutItemRef}
                 className="block w-full cursor-pointer px-4 py-2 text-left [font-family:'Inter',Helvetica] text-[13px] text-[#283b30] hover:bg-[#f5f6f2]"
                 type="button"
                 role="menuitem"

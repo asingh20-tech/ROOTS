@@ -2,12 +2,14 @@ import { MouseEvent, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AuthRedirectState, useAuth } from "../../auth/AuthProvider";
 import { CreateTreeModal } from "../../components/CreateTreeModal/CreateTreeModal";
+import { usePageTitle } from "../../hooks/usePageTitle";
 import { FamilyTree } from "../../services/trees";
 import { LandingHeaderSection } from "./sections/LandingHeaderSection/LandingHeaderSection";
 import { LandingHeroSection } from "./sections/LandingHeroSection/LandingHeroSection";
 import { LandingInfoSections } from "./sections/LandingInfoSections/LandingInfoSections";
 
 export const LandingScreen = (): JSX.Element => {
+  usePageTitle("Roots — Your Family Story Begins Here");
   const { status } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();

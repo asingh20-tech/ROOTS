@@ -1,5 +1,6 @@
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { AuthRedirectState, useAuth } from "../../auth/AuthProvider";
+import { usePageTitle } from "../../hooks/usePageTitle";
 import { BrandHeaderSection } from "./sections/BrandHeaderSection/BrandHeaderSection";
 import { GoogleSignInSection } from "./sections/GoogleSignInSection/GoogleSignInSection";
 
@@ -8,6 +9,7 @@ const safeReturnPath = (from: string | undefined): string =>
   from && from.startsWith("/") && !from.startsWith("//") ? from : "/";
 
 export const SignInScreen = (): JSX.Element => {
+  usePageTitle("Sign In — Roots");
   const { status, refresh } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
