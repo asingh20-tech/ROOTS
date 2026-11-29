@@ -1,18 +1,23 @@
 """Schema tests for DB-2, DB-3, DB-6, FR-5, FR-16, FR-17, FR-21, SA-2."""
 
 from datetime import date, timedelta
+from io import BytesIO
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.core.files.storage import default_storage
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError, connection, transaction
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
+from PIL import Image
 from rest_framework import status
 from rest_framework.test import APITestCase, APITransactionTestCase
 
 from .models import (
     ChangeType,
+    Document,
     FamilyMember,
     FamilyTree,
     Invitation,
@@ -25,6 +30,97 @@ from .models import (
 from .services import OutdatedSuggestion, approve_suggestion
 
 User = get_user_model()
+
+
+@override_settings(STORAGES={"default": {"BACKEND": "django.core.files.storage.InMemoryStorage"}})
+class PrivateMediaTests(APITestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user("owner", email="owner@example.com")
+        self.collaborator = User.objects.create_user("collaborator", email="collaborator@example.com")
+        self.tree = FamilyTree.objects.create(name="Family", owner=self.owner)
+        self.member = FamilyMember.objects.create(tree=self.tree, first_name="Ada", last_name="Doe")
+        invitation, _ = Invitation.create_for(self.tree, self.owner)
+        TreeCollaborator.objects.create(tree=self.tree, user=self.collaborator, invitation=invitation)
+        self.photo_url = reverse("member-photo", args=[self.tree.pk, self.member.pk])
+        self.client.force_authenticate(self.owner)
+
+    @staticmethod
+    def photo_upload(color):
+        data = BytesIO()
+        Image.new("RGB", (1, 1), color).save(data, format="PNG")
+        return SimpleUploadedFile("photo.png", data.getvalue(), content_type="image/png")
+
+    def test_photo_replacement_and_deletion_keep_protected_url(self):
+        response = self.client.put(self.photo_url, {"photo": self.photo_upload("red")}, format="multipart")
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data["photo_url"], self.photo_url)
+        self.member.refresh_from_db()
+        old_key = self.member.photo.name
+        replacement = self.photo_upload("blue")
+        expected_bytes = replacement.read()
+        replacement.seek(0)
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.put(self.photo_url, {"photo": replacement}, format="multipart")
+            self.assertEqual(response.status_code, 200, response.data)
+            self.assertTrue(default_storage.exists(old_key))
+        self.assertFalse(default_storage.exists(old_key))
+
+        self.client.force_authenticate(self.collaborator)
+        response = self.client.get(self.photo_url)
+        self.assertEqual(response["Cache-Control"], "private, no-store")
+        self.assertEqual(b"".join(response.streaming_content), expected_bytes)
+        self.client.force_authenticate(User.objects.create_user("outsider", email="outsider@example.com"))
+        self.assertEqual(self.client.get(self.photo_url).status_code, 404)
+        self.client.force_authenticate(user=None)
+        self.assertEqual(self.client.get(self.photo_url).status_code, 403)
+
+        self.client.force_authenticate(self.owner)
+        self.member.refresh_from_db()
+        key = self.member.photo.name
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(self.client.delete(self.photo_url).status_code, 204)
+        self.assertFalse(default_storage.exists(key))
+
+    def test_missing_legacy_photo_does_not_block_member_edit(self):
+        self.member.photo = f"trees/{self.tree.pk}/missing.png"
+        self.member.save(update_fields=["photo"])
+        self.assertEqual(self.client.get(self.photo_url).status_code, 404)
+        url = reverse("family-member-detail", args=[self.tree.pk, self.member.pk])
+        response = self.client.patch(url, {"first_name": "Adele"}, format="json")
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data["first_name"], "Adele")
+        self.assertEqual(response.data["photo_url"], self.photo_url)
+
+    def test_approved_attachment_keeps_its_key_until_document_is_deleted(self):
+        self.client.force_authenticate(self.collaborator)
+        url = reverse("suggestion-list", args=[self.tree.pk])
+        content = b"%PDF-1.7\nRoots test attachment\n"
+        response = self.client.post(url, {
+            "change_type": ChangeType.ADD_MEDIA,
+            "description": "Family history",
+            "target_member": self.member.pk,
+            "proposed_file": SimpleUploadedFile("history.pdf", content, content_type="application/pdf"),
+        }, format="multipart")
+        self.assertEqual(response.status_code, 201, response.data)
+        suggestion = SuggestRequest.objects.get(pk=response.data["id"])
+        key = suggestion.proposed_file.name
+
+        self.client.force_authenticate(self.owner)
+        approve_url = reverse("suggestion-approve", args=[self.tree.pk, suggestion.pk])
+        self.assertEqual(self.client.post(approve_url, {}, format="json").status_code, 200)
+        document = Document.objects.get(member=self.member)
+        self.assertEqual(document.file.name, key)
+        with self.captureOnCommitCallbacks(execute=True):
+            suggestion.refresh_from_db()
+            suggestion.delete()
+        self.assertTrue(default_storage.exists(key))
+
+        document_url_args = [self.tree.pk, self.member.pk, document.pk]
+        response = self.client.get(reverse("document-file", args=document_url_args))
+        self.assertEqual(b"".join(response.streaming_content), content)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(self.client.delete(reverse("document-detail", args=document_url_args)).status_code, 204)
+        self.assertFalse(default_storage.exists(key))
 
 
 class SchemaTests(TestCase):

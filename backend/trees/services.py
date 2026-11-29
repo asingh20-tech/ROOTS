@@ -17,6 +17,7 @@ from .models import (
     SuggestionStatus,
     SuggestRequest,
 )
+from .storage import delete_file_after_commit
 
 EDITABLE_MEMBER_FIELDS = {"first_name", "last_name", "gender", "birth_date", "death_date"}
 REVIEWABLE = [SuggestionStatus.PENDING, SuggestionStatus.OUTDATED]
@@ -149,7 +150,7 @@ def approve_suggestion(suggestion_id, owner, confirm_outdated=False):
             raise OutdatedSuggestion("Member changed since this suggestion was made.")
         for field, value in _member_fields(s.proposed_data).items():
             setattr(member, field, value)
-        member.full_clean()
+        member.full_clean(exclude=["photo"])
         member.save()  # also marks other pending edits of this member OUTDATED
     elif s.change_type == ChangeType.ADD_MEDIA:
         member = FamilyMember.objects.select_for_update().get(pk=s.target_member_id)
@@ -168,8 +169,7 @@ def approve_suggestion(suggestion_id, owner, confirm_outdated=False):
 def reject_suggestion(suggestion_id, owner):
     s = _lock_reviewable(suggestion_id, owner)
     if s.proposed_file:  # rejected media is discarded (FR-14)
-        storage, name = s.proposed_file.storage, s.proposed_file.name
-        transaction.on_commit(lambda: storage.delete(name))
+        delete_file_after_commit(s.proposed_file)
         s.proposed_file = None
         return _finish(s, owner, SuggestionStatus.REJECTED, ["proposed_file"])
     return _finish(s, owner, SuggestionStatus.REJECTED)
@@ -201,8 +201,7 @@ def withdraw_suggestion(suggestion_id, user):
     s.withdrawn_at = timezone.now()
     fields = ["status", "withdrawn_at"]
     if s.proposed_file:
-        storage, name = s.proposed_file.storage, s.proposed_file.name
-        transaction.on_commit(lambda: storage.delete(name))
+        delete_file_after_commit(s.proposed_file)
         s.proposed_file = None
         fields.append("proposed_file")
     s.save(update_fields=fields)

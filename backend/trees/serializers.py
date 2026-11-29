@@ -17,6 +17,7 @@ from .models import (
     TreeCollaborator,
 )
 from .services import EDITABLE_MEMBER_FIELDS, compare, member_snapshot
+from .storage import delete_file_after_commit
 
 
 def _django_errors(exc):
@@ -28,12 +29,13 @@ class ModelCleanMixin:
     (with a message) instead of a 500 crash (FR-16, FR-17, DB-2, DB-3).
 
     DRF does not call Model.clean() on its own."""
+    model_clean_exclude = ()
 
     def _clean_and_save(self, instance, attrs):
         for field, value in attrs.items():
             setattr(instance, field, value)
         try:
-            instance.full_clean()
+            instance.full_clean(exclude=self.model_clean_exclude)
         except DjangoValidationError as exc:
             raise serializers.ValidationError(_django_errors(exc))
         instance.save()
@@ -73,6 +75,7 @@ class FamilyMemberSerializer(ModelCleanMixin, serializers.ModelSerializer):
     """FamilyMember as JSON (FR-4, IR-2). Tree comes from the URL, not the body.
     Photo is uploaded at .../members/<id>/photo/. photo_url points to the
     protected view, never the raw storage path (DB-7)."""
+    model_clean_exclude = ("photo",)  # the photo endpoint validates uploads
     full_name = serializers.SerializerMethodField()
     photo_url = serializers.SerializerMethodField()
     # FR-25 (proposed): read-only provenance. Set by approve_suggestion() only.
@@ -423,20 +426,18 @@ class SuggestionSerializer(serializers.ModelSerializer):
     def update(self, instance, validated_data):
         from django.utils import timezone
 
-        old_file = instance.proposed_file if "proposed_file" in validated_data else None
+        replacing_file = "proposed_file" in validated_data
+        old_file = instance.proposed_file if replacing_file else None
         for field, value in validated_data.items():
             setattr(instance, field, value)
         instance.edited_at = timezone.now()
         try:
-            instance.full_clean()
+            instance.full_clean(exclude=[] if replacing_file else ["proposed_file"])
         except DjangoValidationError as exc:
             raise serializers.ValidationError(_django_errors(exc))
         instance.save()
-        if old_file and old_file.name and old_file.name != instance.proposed_file.name:
-            from django.db import transaction
-
-            storage, name = old_file.storage, old_file.name
-            transaction.on_commit(lambda: storage.delete(name))
+        if old_file and old_file.name != instance.proposed_file.name:
+            delete_file_after_commit(old_file)
         return instance
 
     def create(self, validated_data):

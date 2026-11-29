@@ -56,11 +56,7 @@ def validate_file_signature(file):
         raise ValidationError(f"File content is not a valid {ext.upper()} file.")
 
 def private_upload_path(instance, filename):
-    """Store uploads under MEDIA_ROOT/trees/<tree_id>/ with a random name.
-
-    MEDIA_ROOT must be outside the public web root (DB-7); files are served
-    by an authenticated view, never directly.
-    """
+    """Give each private upload a unique key under trees/<tree_id>/."""
     tree_id = getattr(instance, "tree_id", None) or instance.member.tree_id
     ext = filename.rsplit(".", 1)[-1].lower() if "." in filename else "bin"
     return f"trees/{tree_id}/{uuid.uuid4().hex}.{ext}"
