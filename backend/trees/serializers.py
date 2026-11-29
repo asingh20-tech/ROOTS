@@ -168,7 +168,7 @@ class RelationshipSerializer(ModelCleanMixin, serializers.ModelSerializer):
         tree = self.context["tree"]
         m1, m2 = attrs["member1"], attrs["member2"]
         if m1.tree_id != tree.pk or m2.tree_id != tree.pk:
-            raise serializers.ValidationError("Both members must belong to this family tree.")
+            raise serializers.ValidationError("Both family members must belong to the same family tree.")
         attrs["member1"], attrs["member2"], attrs["relationship_type"] = Relationship.normalize(m1, m2, attrs["relationship_type"])
         attrs["tree"] = tree
         return attrs

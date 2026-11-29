@@ -345,7 +345,7 @@ class FamilyMember(models.Model):
         if future:
             raise ValidationError(future)
         if self.birth_date and self.death_date and self.death_date < self.birth_date:
-            raise ValidationError({"death_date": "Death date cannot be before birth date."})
+            raise ValidationError({"death_date": "The death date cannot be earlier than the birth date."})
         if self.birth_date and self.pk:
             # FR-17: a new birth date must keep every saved parent born before
             # their child. Locking this row serialises the check with
@@ -475,22 +475,43 @@ class Relationship(models.Model):
             self.tree_id = self.member1.tree_id
         super().save(*args, **kwargs) #it invokes the parent class's save functionality.
 
+    # clean() checks these with plain-language messages, so full_clean() skips
+    # Django's generic "Constraint ... is violated" copies. PostgreSQL still
+    # enforces every constraint on save.
+    CLEAN_CHECKED_CONSTRAINTS = {"relationship_not_self", "unique_relationship", "unique_parent_link"}
+
+    def get_constraints(self):
+        return [
+            (model, [c for c in constraints if c.name not in self.CLEAN_CHECKED_CONSTRAINTS])
+            for model, constraints in super().get_constraints()
+        ]
+
     def clean(self):
         if not (self.member1_id and self.member2_id):
             return
+        if self.member1_id == self.member2_id:
+            raise ValidationError("A family member cannot have a relationship with themselves.")
         if not self.tree_id:
             self.tree_id = self.member1.tree_id
         # DB-2: both members in the same tree as the relationship.
         if not (self.member1.tree_id == self.member2.tree_id == self.tree_id):
-            raise ValidationError("Both members must belong to the same family tree.")
+            raise ValidationError("Both family members must belong to the same family tree.")
         if self.start_date and self.relationship_type != RelationshipType.SPOUSE:
             raise ValidationError({"start_date": "Only a Spouse relationship can have a marriage date."})
-        # FR-17 / DB-3: the parent must not already be a descendant of the child.
-        #prevents cycles in parent-child relationships
-        if self.relationship_type in PARENT_TYPES and self.member2_id in self.ancestor_ids(
-            self.member1_id, self.tree_id, exclude_pk=self.pk
-        ):
-            raise ValidationError("This relationship would make a member their own ancestor.")
+        # DB-3: lock the tree row so relationship changes in one tree are
+        # checked one at a time (the spouse/ancestry rules below span the whole
+        # graph, not just these two members). Taken before the member locks,
+        # matching approve_suggestion(), whose suggestion lock also locks the tree.
+        FamilyTree.objects.select_for_update().only("pk").get(pk=self.tree_id)
+        pair = (self.member1_id, self.member2_id)
+        if self.relationship_type in SYMMETRIC_TYPES:
+            pair = sorted(pair)  # stored smaller ID first (see save())
+        same_types = PARENT_TYPES if self.relationship_type in PARENT_TYPES else [self.relationship_type]
+        if Relationship.objects.filter(
+            member1_id=pair[0], member2_id=pair[1], relationship_type__in=same_types
+        ).exclude(pk=self.pk).exists():
+            raise ValidationError("This relationship already exists.")
+        self._validate_lineage()
         # FR-17: when both birth dates are known the parent must be born first.
         # Read (and lock) the saved dates so a concurrent birth-date edit can't
         # slip past; FamilyMember.clean() checks the other direction.
@@ -507,24 +528,70 @@ class Relationship(models.Model):
                     f"{parent_born}) is not older than {self.member2} (born {child_born})."
                 )
 
+    def _validate_lineage(self):
+        """FR-17 / DB-3: no ancestry cycles, and no spouses who are each
+        other's direct or indirect ancestor (biological or adoptive).
+
+        Ancestry comes only from saved PARENT / ADOPTIVE_PARENT rows, never
+        from dates, names or gender. One query loads the tree's parent links."""
+        is_parent_link = self.relationship_type in PARENT_TYPES
+        if not is_parent_link and self.relationship_type != RelationshipType.SPOUSE:
+            return
+        parents_of, children_of = self._parent_links(self.tree_id, exclude_pk=self.pk)
+
+        if self.relationship_type == RelationshipType.SPOUSE:
+            if (self.member1_id in self._reachable(self.member2_id, parents_of)
+                    or self.member2_id in self._reachable(self.member1_id, parents_of)):
+                raise ValidationError("A person cannot marry their own ancestor or descendant.")
+            return
+
+        # member1 becomes a parent of member2: everyone in `upper` becomes an
+        # ancestor of everyone in `lower`.
+        upper = {self.member1_id} | self._reachable(self.member1_id, parents_of)
+        if self.member2_id in upper:
+            raise ValidationError("This relationship would make a family member their own ancestor.")
+        lower = {self.member2_id} | self._reachable(self.member2_id, children_of)
+        # Reject if that would put two existing spouses on opposite sides.
+        linked = upper | lower
+        spouses = Relationship.objects.filter(
+            tree_id=self.tree_id, relationship_type=RelationshipType.SPOUSE,
+            member1_id__in=linked, member2_id__in=linked,
+        ).values_list("member1_id", "member2_id")
+        for a, b in spouses:
+            if (a in upper and b in lower) or (a in lower and b in upper):
+                raise ValidationError(
+                    "This relationship would create an invalid ancestry connection between existing spouses."
+                )
+
     @classmethod
-    def ancestor_ids(cls, member_id, tree_id, exclude_pk=None):
-        """All ancestor IDs of member_id (one query; fine for trees of a few hundred)."""
+    def _parent_links(cls, tree_id, exclude_pk=None):
+        """(parents_of, children_of) maps of one tree's PARENT / ADOPTIVE_PARENT rows."""
         edges = cls.objects.filter(tree_id=tree_id, relationship_type__in=PARENT_TYPES)
         if exclude_pk:
             edges = edges.exclude(pk=exclude_pk)
-        parents_of = {}
+        parents_of, children_of = {}, {}
         for parent_id, child_id in edges.values_list("member1_id", "member2_id"):
             parents_of.setdefault(child_id, []).append(parent_id)
-        seen, stack = set(), [member_id] #seen: Stores all ancestor IDs already discovered.
-                                         #stack: Stores members whose parents we still need to explore.
-        #DFS guyyss
+            children_of.setdefault(parent_id, []).append(child_id)
+        return parents_of, children_of
+
+    @staticmethod
+    def _reachable(member_id, links):
+        """Depth-first search: every ID reachable from member_id through links.
+        `seen` stops it looping even if legacy data already contains a cycle."""
+        seen, stack = set(), [member_id]
         while stack:
-            for parent_id in parents_of.get(stack.pop(), []):
-                if parent_id not in seen:
-                    seen.add(parent_id)
-                    stack.append(parent_id)
+            for next_id in links.get(stack.pop(), []):
+                if next_id not in seen:
+                    seen.add(next_id)
+                    stack.append(next_id)
         return seen
+
+    @classmethod
+    def ancestor_ids(cls, member_id, tree_id, exclude_pk=None):
+        """All ancestor IDs of member_id (one query; fine for trees of a few hundred)."""
+        parents_of, _ = cls._parent_links(tree_id, exclude_pk)
+        return cls._reachable(member_id, parents_of)
 
 
 class Document(models.Model):

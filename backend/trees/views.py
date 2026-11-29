@@ -1,3 +1,4 @@
+import logging
 import mimetypes
 import os
 
@@ -59,6 +60,7 @@ from .services import (
 from .storage import delete_file_after_commit
 
 SEARCH_LIMIT = 50
+logger = logging.getLogger(__name__)
 
 
 class OptionalPagePagination(PageNumberPagination):
@@ -182,14 +184,26 @@ class RelationshipDetailView(TreeScopedMixin, RetrieveDestroyAPIView):
 
 # ---------- Protected files (DB-7) ----------
 
+FILE_MISSING = "This document is currently unavailable. It may need to be uploaded again."
+FILE_UNREACHABLE = "This file couldn't be loaded right now. Please try again."
+
+
 def _serve(field_file, download_name=None):
-    """Stream a private file. Callers must check access first."""
+    """Stream a private file. Callers must check access first.
+
+    A file confirmed missing (e.g. uploaded before persistent storage) gets
+    404 code "file_missing"; a storage outage gets 503, so the UI can tell the
+    two apart. Neither response reveals the storage path or provider error."""
     if not field_file or not field_file.name:
         raise Http404("No file.")
     try:
         handle = field_file.open("rb")
     except FileNotFoundError:
-        raise Http404("File is missing.")
+        return Response({"detail": FILE_MISSING, "code": "file_missing"}, status=status.HTTP_404_NOT_FOUND)
+    except Exception:
+        logger.exception("Could not open stored file")
+        return Response({"detail": FILE_UNREACHABLE, "code": "storage_unavailable"},
+                        status=status.HTTP_503_SERVICE_UNAVAILABLE)
     name = download_name or os.path.basename(field_file.name)
     response = FileResponse(handle, filename=name,
                             content_type=mimetypes.guess_type(name)[0] or "application/octet-stream")
@@ -339,7 +353,7 @@ class InvitationRevokeView(TreeScopedMixin, APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-INVALID_LINK = "This invitation link is invalid, expired, or revoked."
+INVALID_LINK = "This invitation link is invalid or has expired."
 
 
 class InvitationAcceptView(APIView):
