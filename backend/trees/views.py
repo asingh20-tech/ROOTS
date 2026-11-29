@@ -3,7 +3,6 @@ import os
 
 from django.core.exceptions import PermissionDenied as DjangoPermissionDenied
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.db import transaction
 from django.db.models import Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
@@ -57,6 +56,7 @@ from .services import (
     reject_suggestion,
     withdraw_suggestion,
 )
+from .storage import delete_file_after_commit
 
 SEARCH_LIMIT = 50
 
@@ -151,11 +151,14 @@ class FamilyMemberDetailView(TreeScopedMixin, RetrieveUpdateDestroyAPIView):
         return FamilyMemberDetailSerializer if self.request.method == "GET" else FamilyMemberSerializer
 
     def get_queryset(self):
-        return (
+        queryset = (
             FamilyMember.objects.filter(tree=self.get_tree())
             .select_related("contributed_by")
             .prefetch_related("documents")
         )
+        if self.request.method in {"PUT", "PATCH", "DELETE"}:
+            queryset = queryset.select_for_update(of=("self",))
+        return queryset
 
 
 # ---------- Relationships (FR-5) ----------
@@ -198,34 +201,31 @@ class MemberPhotoView(TreeScopedMixin, APIView):
     """GET: the photo (Owner/Collaborator). PUT multipart 'photo': set it. DELETE: remove it."""
     parser_classes = [MultiPartParser, FormParser]
 
-    def get_member(self):
-        return get_object_or_404(FamilyMember, tree=self.get_tree(), pk=self.kwargs["pk"])
+    def get_member(self, *, for_update=False):
+        members = FamilyMember.objects.filter(tree=self.get_tree())
+        if for_update:
+            members = members.select_for_update()
+        return get_object_or_404(members, pk=self.kwargs["pk"])
 
     def get(self, request, tree_id, pk):
         return _serve(self.get_member().photo)
 
     def put(self, request, tree_id, pk):
-        member = self.get_member()
+        member = self.get_member(for_update=True)
         ser = MemberPhotoSerializer(member, data=request.data)
         ser.is_valid(raise_exception=True)
-        self._delete_after_commit(member.photo)
+        delete_file_after_commit(member.photo)
         member.photo = ser.validated_data["photo"]
-        member.save()
+        member.save(update_fields=["photo"])
         return Response(FamilyMemberSerializer(member).data)
 
     def delete(self, request, tree_id, pk):
-        member = self.get_member()
+        member = self.get_member(for_update=True)
         if member.photo:
-            self._delete_after_commit(member.photo)
+            delete_file_after_commit(member.photo)
             member.photo = None
-            member.save()
+            member.save(update_fields=["photo"])
         return Response(status=status.HTTP_204_NO_CONTENT)
-
-    @staticmethod
-    def _delete_after_commit(field_file):
-        if field_file and field_file.name:
-            storage, name = field_file.storage, field_file.name
-            transaction.on_commit(lambda: storage.delete(name))
 
 
 class DocumentListCreateView(TreeScopedMixin, ListCreateAPIView):

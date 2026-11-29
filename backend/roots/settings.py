@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -176,13 +177,46 @@ FRONTEND_DIST = Path(os.environ.get('FRONTEND_DIST', BASE_DIR.parent / 'frontend
 WHITENOISE_ROOT = FRONTEND_DIST if FRONTEND_DIST.is_dir() else None
 
 
-# Uploaded files — private, outside the public web root (DB-7).
-# Do NOT add static() media serving to urls.py; serve files through a view
-# that checks the user can access the tree.
+# Uploaded files — private, served through views that check tree access (DB-7).
 # The 10 MB / file-type limits (FR-6, FR-18) are enforced by validators in trees/models.py.
 
 MEDIA_ROOT = Path(os.environ.get('MEDIA_ROOT', BASE_DIR / 'private_media'))
 FILE_UPLOAD_PERMISSIONS = 0o640
+
+storage_backend = os.environ.get('STORAGE_BACKEND', 'filesystem')
+if storage_backend == 's3':
+    from botocore.config import Config
+
+    storage_env = {
+        'bucket_name': 'STORAGE_BUCKET',
+        'endpoint_url': 'STORAGE_ENDPOINT',
+        'access_key': 'STORAGE_ACCESS_KEY',
+        'secret_key': 'STORAGE_SECRET_KEY',
+        'region_name': 'STORAGE_REGION',
+    }
+    storage_options = {option: os.environ.get(key, '').strip() for option, key in storage_env.items()}
+    missing = [key for option, key in storage_env.items() if not storage_options[option]]
+    if missing:
+        raise ImproperlyConfigured(f'Supabase Storage requires: {", ".join(missing)}')
+
+    STORAGES['default'] = {
+        'BACKEND': 'storages.backends.s3.S3Storage',
+        'OPTIONS': {
+            **storage_options,
+            'default_acl': None,
+            'querystring_auth': True,
+            'max_memory_size': 2 * 1024 * 1024,  # spool larger downloads to a temporary file
+            'client_config': Config(
+                signature_version='s3v4',
+                s3={'addressing_style': 'path'},
+                # Supabase does not support all optional AWS checksum headers.
+                request_checksum_calculation='when_required',
+                response_checksum_validation='when_required',
+            ),
+        },
+    }
+elif storage_backend != 'filesystem':
+    raise ImproperlyConfigured('STORAGE_BACKEND must be filesystem or s3.')
 
 if not DEBUG:
     SECURE_SSL_REDIRECT = True
