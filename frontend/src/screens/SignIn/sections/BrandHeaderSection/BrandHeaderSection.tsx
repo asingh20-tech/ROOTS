@@ -1,21 +1,21 @@
 export const BrandHeaderSection = (): JSX.Element => {
   return (
-    <header className="flex h-[220px] items-center pl-0 pr-12 py-0 relative self-stretch w-full bg-[#ede8dc] border-b-2 [border-bottom-style:solid] border-[#c8bfa8]">
+    <header className="flex w-full flex-col items-center gap-2 border-b-2 border-solid border-[#c8bfa8] bg-[#ede8dc] px-5 py-4 sm:px-6 max-lg:[@media(min-height:720px)]:gap-4 max-lg:[@media(min-height:720px)]:py-8 lg:h-[220px] lg:flex-row lg:gap-0 lg:py-0 lg:pl-0 lg:pr-12">
       <img
-        className="relative w-[258px] h-[220px] object-cover"
+        className="h-14 w-28 object-cover object-[center_35%] lg:h-[220px] lg:w-[258px] lg:object-center"
         alt="Roots tree emblem"
         src="/img/roots-tree-emblem-1.png"
       />
-      <div className="flex flex-col items-center gap-1.5 relative flex-1 grow">
-        <h1 className="relative w-fit mt-[-1.00px] [font-family:'Lora',Helvetica] font-normal text-[#2e3b2c] text-[64px] tracking-[8.00px] leading-[normal]">
+      <div className="flex min-w-0 flex-col items-center gap-1.5 text-center lg:flex-1">
+        <h1 className="mt-[-1px] [font-family:'Lora',Helvetica] font-normal text-[#2e3b2c] text-4xl tracking-[0.15em] leading-none lg:text-[64px] lg:tracking-[8px] lg:leading-[normal]">
           ROOTS
         </h1>
-        <p className="relative w-fit [font-family:'Inter',Helvetica] font-normal text-[#7a6e5c] text-[13px] tracking-[3.00px] leading-[normal]">
+        <p className="[font-family:'Inter',Helvetica] font-normal text-[#7a6e5c] text-[11px] tracking-[2px] leading-[normal] lg:text-[13px] lg:tracking-[3px]">
           YOUR FAMILY STORY BEGINS HERE
         </p>
       </div>
       <a
-        className="inline-flex h-12 items-center gap-2.5 px-[18px] py-0 relative flex-[0_0_auto] bg-[#faf8f4] rounded-md overflow-hidden border border-solid border-[#b0a48e]"
+        className="inline-flex h-11 shrink-0 items-center gap-2.5 rounded-md border border-solid border-[#b0a48e] bg-[#faf8f4] px-[18px] lg:h-12"
         href="/"
         aria-label="Back to home"
       >

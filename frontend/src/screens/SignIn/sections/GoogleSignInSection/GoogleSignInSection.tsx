@@ -150,8 +150,8 @@ export const GoogleSignInSection = ({
   };
 
   return (
-    <section className="flex min-h-[764px] items-start relative self-stretch w-full flex-[0_0_auto]">
-      <aside className="flex flex-col w-[480px] min-h-[764px] items-start gap-8 pt-[58px] pb-12 px-12 relative self-stretch bg-[#ede8dc] border-r [border-right-style:solid] border-[#c8bfa8]">
+    <section className="flex w-full flex-col max-lg:flex-1 lg:min-h-[764px] lg:flex-row lg:items-start">
+      <aside className="hidden w-[480px] min-h-[764px] shrink-0 flex-col items-start gap-8 pt-[58px] pb-12 px-12 relative self-stretch bg-[#ede8dc] border-r [border-right-style:solid] border-[#c8bfa8] lg:flex">
         <header className="flex flex-col items-start gap-5 relative self-stretch w-full flex-[0_0_auto]">
           <div className="relative w-fit mt-[-1.00px] [font-family:'Inter',Helvetica] font-semibold text-[#7a6e5c] text-[11px] tracking-[2.00px] leading-[normal] whitespace-nowrap">
             CONNECTED BY FAMILY
@@ -205,13 +205,13 @@ export const GoogleSignInSection = ({
           </p>
         </div>
       </aside>
-      <main className="flex flex-col min-h-[764px] items-center justify-center p-20 relative flex-1 grow">
-        <div className="w-[440px] gap-8 flex flex-col items-start relative flex-[0_0_auto]">
-          <header className="flex flex-col items-start gap-4 relative self-stretch w-full flex-[0_0_auto]">
+      <div className="flex min-w-0 flex-1 flex-col items-center justify-center px-5 py-5 sm:p-6 lg:min-h-[764px] xl:p-20">
+        <div className="flex w-full max-w-[440px] flex-col items-start gap-4 [@media(min-height:720px)]:gap-8 lg:gap-8">
+          <header className="flex flex-col items-start gap-3 relative self-stretch w-full flex-[0_0_auto] [@media(min-height:720px)]:gap-4 lg:gap-4">
             <div className="relative w-fit mt-[-1.00px] [font-family:'Inter',Helvetica] font-semibold text-[#4a5e47] text-[11px] tracking-[2.00px] leading-[normal] whitespace-nowrap">
               SIGN IN / SIGN UP
             </div>
-            <h2 className="relative self-stretch [font-family:'Lora',Helvetica] font-normal text-[#2e3b2c] text-4xl tracking-[0] leading-[45px]">
+            <h2 className="relative self-stretch [font-family:'Lora',Helvetica] font-normal text-[#2e3b2c] text-3xl tracking-[0] lg:text-4xl lg:leading-[45px]">
               Welcome to Roots
             </h2>
             <p className="relative self-stretch [font-family:'Inter',Helvetica] font-normal text-[#7a6e5c] text-[15px] tracking-[0] leading-[25.5px]">
@@ -219,47 +219,49 @@ export const GoogleSignInSection = ({
               option below to continue.
             </p>
           </header>
-          <nav
-            aria-label="Authentication providers"
-            className="flex flex-col items-start gap-3.5 relative self-stretch w-full flex-[0_0_auto]"
-          >
-            {authenticationProviders.map((provider) => ( 
-              <button
-                key={provider.name}
-                type="button"
-                className={`flex h-[58px] items-center justify-center relative self-stretch w-full rounded-md overflow-hidden border border-solid ${provider.className}`}
-                onClick={() => startGoogleSignIn(provider.href)}
-                disabled={status === "verifying"}
-                aria-label={provider.name}
-              >
-                <img
-                  className="absolute top-[18px] left-5 w-[22px] h-[22px]"
-                  alt=""
-                  src={provider.logo}
-                />
-                <span className="[font-family:'Inter',Helvetica] font-medium text-[15px] tracking-[0.20px] leading-[normal] whitespace-nowrap">
-                  {provider.name}
-                </span>
-              </button>
-            ))}
-          </nav>
-          <p
-            role={status === "error" ? "alert" : "status"}
-            className={`relative self-stretch min-h-[20px] [font-family:'Inter',Helvetica] text-[13px] leading-[20px] ${
-              status === "error" ? "text-[#9b4a32]" : "text-[#7a6e5c]"
-            }`}
-          >
-            {status === "waiting" && "Finish signing in with Google in the pop-up window."}
-            {status === "verifying" && "Signing you in…"}
-            {status === "error" && errorMessage}
-          </p>
-          <div className="gap-5 self-stretch w-full flex flex-col items-start relative flex-[0_0_auto]">
+          <div className="w-full">
+            <nav
+              aria-label="Authentication providers"
+              className="flex w-full flex-col gap-3.5"
+            >
+              {authenticationProviders.map((provider) => (
+                <button
+                  key={provider.name}
+                  type="button"
+                  className={`relative flex min-h-[58px] w-full items-center justify-center gap-3 rounded-md border border-solid px-4 py-3 lg:h-[58px] lg:p-0 ${provider.className}`}
+                  onClick={() => startGoogleSignIn(provider.href)}
+                  disabled={status === "verifying"}
+                  aria-label={provider.name}
+                >
+                  <img
+                    className="h-[22px] w-[22px] shrink-0 lg:absolute lg:left-5 lg:top-[18px]"
+                    alt=""
+                    src={provider.logo}
+                  />
+                  <span className="[font-family:'Inter',Helvetica] font-medium text-[15px] tracking-[0.20px] leading-[normal]">
+                    {provider.name}
+                  </span>
+                </button>
+              ))}
+            </nav>
+            <p
+              role={status === "error" ? "alert" : "status"}
+              className={`mt-3 [font-family:'Inter',Helvetica] text-[13px] leading-[20px] max-lg:empty:mt-0 lg:mt-8 lg:min-h-[20px] ${
+                status === "error" ? "text-[#9b4a32]" : "text-[#7a6e5c]"
+              }`}
+            >
+              {status === "waiting" && "Finish signing in with Google in the pop-up window."}
+              {status === "verifying" && "Signing you in…"}
+              {status === "error" && errorMessage}
+            </p>
+          </div>
+          <div className="gap-4 self-stretch w-full flex flex-col items-start relative flex-[0_0_auto] [@media(min-height:720px)]:gap-5 lg:gap-5">
             <p className="relative self-stretch mt-[-1.00px] [font-family:'Inter',Helvetica] font-normal text-[#7a6e5c] text-[13px] tracking-[0] leading-[22.1px]">
               New here? These options create your account. Already have an
               account? Use the same provider to sign in.
             </p>
             <div className="flex items-center gap-[9px] relative self-stretch w-full flex-[0_0_auto]">
-              <div className="relative w-[15px] h-[15px]" aria-hidden="true">
+              <div className="relative w-[15px] h-[15px] shrink-0" aria-hidden="true">
                 <img
                   className="absolute w-[92.50%] h-[96.67%] top-[3.33%] left-[7.50%]"
                   alt=""
@@ -276,7 +278,7 @@ export const GoogleSignInSection = ({
             className="relative self-stretch w-full h-px bg-[#c8bfa8]"
           />
         </div>
-      </main>
+      </div>
     </section>
   );
 };
