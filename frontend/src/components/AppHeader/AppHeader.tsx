@@ -10,10 +10,7 @@ type AppHeaderProps = {
 };
 
 const navLinkClass =
-  "inline-flex flex-col items-start justify-center relative self-stretch flex-[0_0_auto] border-b-[3px] [border-bottom-style:solid] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-roots-forest";
-// Same tokens as the landing and sign-in headers (tailwind.config.js roots-*),
-// so light and dark mode match across every page.
-const navTextClass = "relative w-fit font-body font-semibold text-sm leading-[normal]";
+  "inline-flex flex-col items-start justify-center relative self-stretch flex-[0_0_auto] border-b-[3px] [border-bottom-style:solid]";
 
 // App header for signed-in screens (My Trees, tree workspace, invitations).
 export const AppHeader = ({ current }: AppHeaderProps): JSX.Element => {
@@ -70,9 +67,9 @@ export const AppHeader = ({ current }: AppHeaderProps): JSX.Element => {
   }, []);
 
   return (
-    <header className="flex h-[76px] items-center gap-5 px-4 py-0 relative self-stretch w-full bg-roots-surface border-b-2 [border-bottom-style:solid] border-roots-line sm:px-9 lg:gap-[60px]">
+    <header className="flex h-[76px] items-center gap-5 px-4 py-0 relative self-stretch w-full bg-white border-b [border-bottom-style:solid] border-[#dedcd2] sm:px-9 lg:gap-[60px]">
       <Link
-        className="inline-flex items-center gap-[9px] relative flex-[0_0_auto] rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-roots-forest"
+        className="inline-flex items-center gap-[9px] relative flex-[0_0_auto]"
         to="/"
         aria-label="Roots home"
       >
@@ -81,7 +78,7 @@ export const AppHeader = ({ current }: AppHeaderProps): JSX.Element => {
           alt=""
           src="/img/tree-logo-2.png"
         />
-        <span className="relative hidden w-fit font-display font-normal text-roots-forest text-[32px] tracking-[-0.32px] leading-[normal] sm:inline">
+        <span className="relative hidden w-fit [font-family:'Lora',Helvetica] font-normal text-[#355b43] text-[32px] tracking-[-0.32px] leading-[normal] sm:inline">
           Roots
         </span>
       </Link>
@@ -90,18 +87,18 @@ export const AppHeader = ({ current }: AppHeaderProps): JSX.Element => {
         aria-label="Primary navigation"
       >
         <Link className={`${navLinkClass} border-transparent`} to="/">
-          <span className={`${navTextClass} text-roots-muted hover:text-roots-forest`}>
+          <span className="relative w-fit [font-family:'Inter',Helvetica] font-semibold text-[#7b8177] text-sm leading-[normal] hover:text-[#355b43]">
             Home
           </span>
         </Link>
         <Link
-          className={`${navLinkClass} ${current === "my-trees" ? "border-roots-forest" : "border-transparent"}`}
+          className={`${navLinkClass} ${current === "my-trees" ? "border-[#355b43]" : "border-transparent"}`}
           to="/my-trees"
           aria-current={current === "my-trees" ? "page" : undefined}
         >
           <span
-            className={`${navTextClass} ${
-              current === "my-trees" ? "text-roots-forest" : "text-roots-muted hover:text-roots-forest"
+            className={`relative w-fit [font-family:'Inter',Helvetica] font-semibold text-sm leading-[normal] ${
+              current === "my-trees" ? "text-[#355b43]" : "text-[#7b8177] hover:text-[#355b43]"
             }`}
           >
             My Trees
@@ -116,7 +113,7 @@ export const AppHeader = ({ current }: AppHeaderProps): JSX.Element => {
         <div className="inline-flex items-center gap-2.5 relative flex-[0_0_auto]">
           <button
             ref={accountButtonRef}
-            className="roots-btn h-11 gap-2.5 relative flex-[0_0_auto] cursor-pointer border border-roots-faint bg-roots-paper px-2 hover:border-roots-forest/60 sm:px-3"
+            className="inline-flex items-center gap-2.5 relative flex-[0_0_auto] cursor-pointer"
             type="button"
             aria-label={`My Account${user?.email ? ` (${user.email})` : ""}`}
             aria-haspopup="menu"
@@ -125,14 +122,14 @@ export const AppHeader = ({ current }: AppHeaderProps): JSX.Element => {
             onClick={() => setIsAccountMenuOpen((isOpen) => !isOpen)}
           >
             <span
-              className="flex w-[34px] h-[34px] items-center justify-center relative bg-roots-surface rounded-[100px] overflow-hidden"
+              className="flex w-[34px] h-[34px] items-center justify-center relative bg-[#e8ede3] rounded-[100px] overflow-hidden"
               aria-hidden="true"
             >
-              <span className="relative w-fit font-body font-semibold text-roots-forest text-xs tracking-[0] leading-[normal]">
+              <span className="relative w-fit [font-family:'Inter',Helvetica] font-semibold text-[#355b43] text-xs tracking-[0] leading-[normal]">
                 {initials}
               </span>
             </span>
-            <span className="relative hidden w-fit font-body font-normal text-roots-ink text-[13px] tracking-[0] leading-[normal] sm:inline">
+            <span className="relative hidden w-fit [font-family:'Inter',Helvetica] font-normal text-[#283b30] text-[13px] tracking-[0] leading-[normal] sm:inline">
               My Account
             </span>
             <span className="relative w-3.5 h-3.5" aria-hidden="true">
@@ -146,13 +143,13 @@ export const AppHeader = ({ current }: AppHeaderProps): JSX.Element => {
           {isAccountMenuOpen && (
             <div
               id="account-menu"
-              className="absolute right-0 top-[50px] z-10 min-w-[150px] rounded-md border border-roots-line bg-roots-paper py-1 shadow-md"
+              className="absolute right-0 top-[50px] z-10 min-w-[150px] rounded-md border border-[#dedcd2] bg-white py-1 shadow-md"
               role="menu"
               aria-label="My Account"
             >
               <button
                 ref={signOutItemRef}
-                className="block w-full cursor-pointer px-4 py-2 text-left font-body text-[13px] text-roots-ink hover:bg-roots-surface focus-visible:bg-roots-surface focus-visible:outline-none"
+                className="block w-full cursor-pointer px-4 py-2 text-left [font-family:'Inter',Helvetica] text-[13px] text-[#283b30] hover:bg-[#f5f6f2]"
                 type="button"
                 role="menuitem"
                 onClick={() => void handleSignOut()}
