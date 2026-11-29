@@ -29,6 +29,7 @@ export const AppRoutes = (): JSX.Element => (
         </ThemeProvider>
       }>
         <Route path="/" element={<LandingScreen />} />
+        <Route path="/sign-in" element={<SignInScreen />} />
         <Route
           path="/my-trees"
           element={
@@ -46,7 +47,6 @@ export const AppRoutes = (): JSX.Element => (
           }
         />
       </Route>
-      <Route path="/sign-in" element={<SignInScreen />} />
       <Route path="/family-tree" element={<LegacyFamilyTreeRedirect />} />
       <Route
         path="/invite/:token"

@@ -1,4 +1,5 @@
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { TreeSettingsMenu } from "../../../../components/TreeSettings/TreeSettingsMenu";
 import { FamilyTree, listTrees } from "../../../../services/trees";
@@ -166,126 +167,161 @@ export const FamilyTreeToolbarSection = ({
   openRequestCount,
   onRequestChange,
 }: FamilyTreeToolbarProps): JSX.Element => {
+  const [expanded, setExpanded] = useState(true);
+  const detailsId = useId();
+  const actionsId = useId();
   const toolbarStats = [
     `${memberCount} ${memberCount === 1 ? "person" : "people"}`,
     isOwner ? "Tree Owner" : "Collaborator",
   ];
+  const disclosureClass = `max-sm:grid max-sm:w-full motion-safe:transition-[grid-template-rows] motion-safe:duration-200 sm:contents ${
+    expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+  }`;
+  const disclosureContentClass = `min-h-0 sm:contents ${
+    expanded
+      ? "max-sm:motion-safe:animate-[roots-toolbar-reveal_200ms]"
+      : "max-sm:invisible max-sm:overflow-hidden"
+  }`;
 
   return (
     <section
       aria-label="Family tree toolbar"
       className="flex flex-col items-start relative self-stretch w-full flex-[0_0_auto] bg-[#fffdf9] border-b border-[#ece9e0]"
     >
-      <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-4 relative self-stretch w-full sm:px-9 lg:min-h-24">
-        <div className="flex min-w-0 flex-col items-start gap-1.5">
-          <Link
-            to="/my-trees"
-            className="inline-flex items-center gap-1.5 [font-family:'Inter',Helvetica] text-[12px] font-semibold text-[#355b43] hover:underline"
-          >
-            <span aria-hidden="true">←</span> Back to My Trees
-          </Link>
-          <div className="flex min-w-0 items-center gap-2">
-            <h1 className="min-w-0 break-words [font-family:'Lora',Helvetica] font-normal text-[#283b30] text-[27px] tracking-[-0.14px] leading-tight">
-              {treeName}
-            </h1>
-            <TreeSwitcher treeId={treeId} />
+      <div className="flex flex-wrap items-center justify-between gap-x-4 px-4 py-4 relative self-stretch w-full sm:gap-4 sm:px-9 lg:min-h-24">
+        <div className="flex min-w-0 flex-col items-start max-sm:w-full sm:gap-1.5">
+          <div className="flex w-full items-center justify-between gap-2 sm:contents">
+            <div className="flex min-w-0 flex-col items-start gap-1.5 sm:contents">
+              <Link
+                to="/my-trees"
+                className="inline-flex items-center gap-1.5 [font-family:'Inter',Helvetica] text-[12px] font-semibold text-[#355b43] hover:underline"
+              >
+                <span aria-hidden="true">←</span> Back to My Trees
+              </Link>
+              <div className="flex min-w-0 items-center gap-2">
+                <h1 className="min-w-0 break-words [font-family:'Lora',Helvetica] font-normal text-[#283b30] text-[27px] tracking-[-0.14px] leading-tight">
+                  {treeName}
+                </h1>
+                <TreeSwitcher treeId={treeId} />
+              </div>
+            </div>
+            <button
+              type="button"
+              aria-label={expanded ? "Collapse tree controls" : "Expand tree controls"}
+              aria-expanded={expanded}
+              aria-controls={`${detailsId} ${actionsId}`}
+              onClick={() => setExpanded((value) => !value)}
+              className="roots-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-roots-line bg-roots-paper text-roots-forest hover:bg-roots-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-roots-forest sm:hidden"
+            >
+              <ChevronDown aria-hidden="true" size={16} className={`motion-safe:transition-transform motion-safe:duration-200 ${expanded ? "rotate-180" : ""}`} />
+            </button>
           </div>
-          {treeDescription && (
-            <p className="max-w-[640px] line-clamp-2 [font-family:'Inter',Helvetica] text-[13px] leading-[19px] text-[#5f655b]">
-              {treeDescription}
-            </p>
-          )}
-          <div className="inline-flex items-center gap-2.5 relative flex-[0_0_auto]">
-            {toolbarStats.map((stat, index) => (
-              <span key={stat} className="contents">
-                <span className="relative w-fit [font-family:'Inter',Helvetica] font-normal text-[#7b8177] text-xs leading-[normal]">
-                  {stat}
-                </span>
-                {index < toolbarStats.length - 1 && (
-                  <span aria-hidden="true" className="relative w-[3px] h-[3px] bg-[#7b8177] rounded-[1.5px]" />
+          <div id={detailsId} className={disclosureClass}>
+            <div className={disclosureContentClass}>
+              <div className="flex flex-col items-start gap-1.5 pt-1.5 sm:contents">
+                {treeDescription && (
+                  <p className="max-w-[640px] line-clamp-2 [font-family:'Inter',Helvetica] text-[13px] leading-[19px] text-[#5f655b]">
+                    {treeDescription}
+                  </p>
                 )}
-              </span>
-            ))}
+                <div className="inline-flex items-center gap-2.5 relative flex-[0_0_auto]">
+                  {toolbarStats.map((stat, index) => (
+                    <span key={stat} className="contents">
+                      <span className="relative w-fit [font-family:'Inter',Helvetica] font-normal text-[#7b8177] text-xs leading-[normal]">
+                        {stat}
+                      </span>
+                      {index < toolbarStats.length - 1 && (
+                        <span aria-hidden="true" className="relative w-[3px] h-[3px] bg-[#7b8177] rounded-[1.5px]" />
+                      )}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
         {/* Phones: a tidy two-column grid; wider screens: one wrapping row. */}
-        <div className="grid w-full grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center lg:w-auto lg:justify-end">
-          <div className="col-span-2 sm:col-auto">
-            <MemberSearch treeId={treeId} onSelect={onSearchSelect} />
-          </div>
-          {isOwner ? (
-            <>
-              <TreeSettingsMenu
-                treeName={treeName}
-                variant="button"
-                onEdit={onEditTree}
-                onDelete={onDeleteTree}
-              />
-              <button type="button" className={outlineButtonClass} onClick={onInvite}>
-                <span className="relative w-4 h-4" aria-hidden="true">
-                  <img
-                    className="absolute w-[96.67%] h-[92.50%] top-[7.50%] left-[3.33%]"
-                    alt=""
-                    src="/img/vector-38.svg"
+        <div id={actionsId} className={disclosureClass}>
+          <div className={disclosureContentClass}>
+            <div className="grid w-full grid-cols-2 gap-2.5 max-sm:pt-4 sm:flex sm:flex-wrap sm:items-center lg:w-auto lg:justify-end">
+              <div className="col-span-2 sm:col-auto">
+                <MemberSearch treeId={treeId} onSelect={onSearchSelect} />
+              </div>
+              {isOwner ? (
+                <>
+                  <TreeSettingsMenu
+                    treeName={treeName}
+                    variant="button"
+                    onEdit={onEditTree}
+                    onDelete={onDeleteTree}
                   />
-                </span>
-                Invite Link
-              </button>
-              <button
-                type="button"
-                className={outlineButtonClass}
-                onClick={onReviewRequests}
-                aria-label={
-                  openRequestCount
-                    ? `Review Requests (${openRequestCount} waiting)`
-                    : "Review Requests"
-                }
-              >
-                <ToolbarIcon>
-                  <path d="M9 11l3 3 8-8" />
-                  <path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9" />
-                </ToolbarIcon>
-                Review Requests
-                {Boolean(openRequestCount) && (
-                  <span aria-hidden="true" className="ml-0.5 min-w-[20px] rounded-[100px] bg-[#355b43] px-1.5 py-0.5 text-center text-[11px] font-semibold text-white">
-                    {openRequestCount}
-                  </span>
-                )}
-              </button>
-              <button type="button" className={outlineButtonClass} onClick={onAddRelationship}>
-                <ToolbarIcon>
-                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-                </ToolbarIcon>
-                Add Relationship
-              </button>
-              <button type="button" className={`${solidButtonClass} col-span-2 sm:col-auto`} onClick={onAddMember}>
-                <PlusIcon />
-                Add Member
-              </button>
-            </>
-          ) : (
-            <>
-              <button type="button" className={outlineButtonClass} onClick={onOpenContributions}>
-                <ToolbarIcon>
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                  <circle cx="9" cy="7" r="4" />
-                  <path d="M19 8v6M22 11h-6" />
-                </ToolbarIcon>
-                My Contributions
-              </button>
-              <button
-                className={solidButtonClass}
-                type="button"
-                aria-label="Request a change"
-                onClick={onRequestChange}
-              >
-                <PlusIcon />
-                Request Change
-              </button>
-            </>
-          )}
+                  <button type="button" className={outlineButtonClass} onClick={onInvite}>
+                    <span className="relative w-4 h-4" aria-hidden="true">
+                      <img
+                        className="absolute w-[96.67%] h-[92.50%] top-[7.50%] left-[3.33%]"
+                        alt=""
+                        src="/img/vector-38.svg"
+                      />
+                    </span>
+                    Invite Link
+                  </button>
+                  <button
+                    type="button"
+                    className={outlineButtonClass}
+                    onClick={onReviewRequests}
+                    aria-label={
+                      openRequestCount
+                        ? `Review Requests (${openRequestCount} waiting)`
+                        : "Review Requests"
+                    }
+                  >
+                    <ToolbarIcon>
+                      <path d="M9 11l3 3 8-8" />
+                      <path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9" />
+                    </ToolbarIcon>
+                    Review Requests
+                    {Boolean(openRequestCount) && (
+                      <span aria-hidden="true" className="ml-0.5 min-w-[20px] rounded-[100px] bg-[#355b43] px-1.5 py-0.5 text-center text-[11px] font-semibold text-white">
+                        {openRequestCount}
+                      </span>
+                    )}
+                  </button>
+                  <button type="button" className={outlineButtonClass} onClick={onAddRelationship}>
+                    <ToolbarIcon>
+                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                    </ToolbarIcon>
+                    Add Relationship
+                  </button>
+                  <button type="button" className={`${solidButtonClass} col-span-2 sm:col-auto`} onClick={onAddMember}>
+                    <PlusIcon />
+                    Add Member
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button type="button" className={outlineButtonClass} onClick={onOpenContributions}>
+                    <ToolbarIcon>
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                      <path d="M19 8v6M22 11h-6" />
+                    </ToolbarIcon>
+                    My Contributions
+                  </button>
+                  <button
+                    className={solidButtonClass}
+                    type="button"
+                    aria-label="Request a change"
+                    onClick={onRequestChange}
+                  >
+                    <PlusIcon />
+                    Request Change
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </section>

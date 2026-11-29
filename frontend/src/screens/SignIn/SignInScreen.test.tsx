@@ -30,8 +30,63 @@ const postLoginSuccess = (source: Window, origin = "http://localhost:8000") =>
 
 afterEach(() => {
   cleanup();
+  localStorage.removeItem("roots-theme");
+  document.documentElement.classList.remove("light", "dark");
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+});
+
+describe("Sign-in theme", () => {
+  const toggle = () => screen.getByRole("button", { name: "Dark mode" });
+
+  it("applies the saved dark theme and persists a guest switching to light", async () => {
+    localStorage.setItem("roots-theme", "dark");
+    mockApi({ "GET /api/me/": signedOut });
+    const signIn = renderSignIn();
+    const heading = await screen.findByRole("heading", { name: "Welcome to Roots" });
+
+    expect(heading.closest(".roots-dark-page")).toBeInTheDocument();
+    expect(toggle()).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(toggle());
+    expect(heading.closest(".roots-dark-page")).toBeNull();
+    expect(localStorage.getItem("roots-theme")).toBe("light");
+
+    signIn.unmount();
+    renderSignIn();
+    expect(toggle()).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it.each(["light", "dark"])("keeps the %s theme through sign-in, refresh, and sign-out", async (theme) => {
+    localStorage.setItem("roots-theme", theme);
+    const pressed = String(theme === "dark");
+    let signedIn = false;
+    mockApi({
+      "GET /api/me/": () => (signedIn ? json(testUser) : signedOut()),
+      "GET /api/csrf/": () => json({}),
+      "POST /api/logout/": () => {
+        signedIn = false;
+        return new Response(null, { status: 204 });
+      },
+    });
+    vi.spyOn(window, "open").mockReturnValue(window);
+
+    const home = render(<MemoryRouter><AppRoutes /></MemoryRouter>);
+    fireEvent.click(await screen.findByRole("link", { name: "Sign in or sign up" }));
+    expect(toggle()).toHaveAttribute("aria-pressed", pressed);
+    fireEvent.click(screen.getByRole("button", { name: "Continue with Google" }));
+    signedIn = true;
+    await postLoginSuccess(window);
+    await screen.findByRole("button", { name: /sign out/i });
+    expect(toggle()).toHaveAttribute("aria-pressed", pressed);
+
+    home.unmount();
+    renderSignIn();
+    fireEvent.click(await screen.findByRole("button", { name: /sign out/i }));
+    expect(toggle()).toHaveAttribute("aria-pressed", pressed);
+    fireEvent.click(await screen.findByRole("link", { name: "Sign in or sign up" }));
+    expect(toggle()).toHaveAttribute("aria-pressed", pressed);
+    expect(localStorage.getItem("roots-theme")).toBe(theme);
+  });
 });
 
 describe("Sign-in screen (Google OAuth popup)", () => {
