@@ -60,7 +60,9 @@ const memberCardClass =
   "bg-[#fffdf9] border border-solid border-[#dedcd2] flex flex-col w-[156px] h-[132px] items-center gap-[5px] pt-3 pb-2.5 px-1.5 absolute rounded-xl overflow-hidden shadow-[0px_3px_8px_#3444320a] transition-[box-shadow,border-color] duration-150 hover:shadow-[0px_6px_14px_#34443214] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#355b43]";
 
 const controlButtonClass =
-  "flex w-10 h-10 items-center justify-center relative bg-[#fffdf9] rounded-lg overflow-hidden border border-solid border-[#dedcd2] text-[#283b30]";
+  "flex w-10 h-10 max-sm:w-11 max-sm:h-11 items-center justify-center relative bg-[#fffdf9] rounded-lg overflow-hidden border border-solid border-[#dedcd2] text-[#283b30]";
+// Invisible 44×44 hit area around the small zoom icons (UR-3 touch targets).
+const zoomHitAreaClass = "before:absolute before:-inset-3.5 before:content-['']";
 
 export const FamilyTreeCanvasSection = ({
   treeName,
@@ -334,7 +336,7 @@ export const FamilyTreeCanvasSection = ({
     <section
       ref={sectionRef}
       aria-label={`${treeName} family tree`}
-      className="relative flex min-h-[520px] flex-1 flex-col bg-[#f6f4ee]"
+      className="relative flex min-h-[520px] max-sm:min-h-0 flex-1 flex-col bg-[#f6f4ee]"
     >
       <div
         className="absolute inset-0 opacity-40"
@@ -369,7 +371,7 @@ export const FamilyTreeCanvasSection = ({
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
           onKeyDown={handleKeyDown}
-          className={`relative min-h-[440px] flex-1 touch-none select-none overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#355b43]/40 ${
+          className={`relative min-h-[440px] max-sm:min-h-[max(320px,calc(100svh-15rem))] flex-1 touch-none select-none overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#355b43]/40 ${
             isDragging ? "cursor-grabbing" : "cursor-grab"
           }`}
         >
@@ -461,7 +463,7 @@ export const FamilyTreeCanvasSection = ({
         </div>
       )}
 
-      <div className="relative flex flex-wrap items-center justify-between gap-4 px-9 py-4">
+      <div className="relative flex flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-9">
         <aside
           aria-label="Relationship legend"
           className={`inline-flex flex-wrap items-center gap-x-5 gap-y-2 ${isEmpty ? "invisible" : ""}`}
@@ -488,9 +490,11 @@ export const FamilyTreeCanvasSection = ({
             </LegendItem>
           )}
         </aside>
+        {/* Phones: float over the canvas's bottom-right corner (clear of the
+            notch / home bar) so zoom is reachable without scrolling. */}
         <nav
           aria-label="Canvas controls"
-          className={`inline-flex h-10 items-center gap-3.5 ${isEmpty ? "invisible" : ""}`}
+          className={`inline-flex h-10 items-center gap-3.5 max-sm:absolute max-sm:bottom-[calc(100%+0.75rem)] max-sm:right-[max(0.75rem,env(safe-area-inset-right))] max-sm:z-10 max-sm:h-11 max-sm:gap-2 ${isEmpty ? "invisible" : ""}`}
         >
           <button
             type="button"
@@ -518,13 +522,13 @@ export const FamilyTreeCanvasSection = ({
               />
             </span>
           </button>
-          <div className="inline-flex h-10 items-center gap-5 px-3.5 py-0 relative flex-[0_0_auto] bg-[#fffdf9] rounded-lg overflow-hidden border border-solid border-[#dedcd2]">
+          <div className="inline-flex h-10 max-sm:h-11 items-center gap-5 px-3.5 py-0 relative flex-[0_0_auto] bg-[#fffdf9] rounded-lg overflow-hidden border border-solid border-[#dedcd2]">
             <button
               type="button"
               onClick={() => zoomAround(view.scale / ZOOM_STEP)}
               disabled={view.scale <= MIN_SCALE}
               aria-label="Zoom out"
-              className="relative w-4 h-4 disabled:opacity-40"
+              className={`relative w-4 h-4 disabled:opacity-40 ${zoomHitAreaClass}`}
             >
               <img
                 className="absolute w-[84.17%] h-[55.00%] top-[45.00%] left-[15.83%]"
@@ -536,7 +540,7 @@ export const FamilyTreeCanvasSection = ({
               type="button"
               onClick={() => zoomAround(1)}
               aria-label={`Zoom ${percent}%, reset to 100%`}
-              className="relative min-w-[36px] [font-family:'Inter',Helvetica] font-normal text-[#283b30] text-xs tabular-nums"
+              className="relative min-w-[36px] max-sm:min-h-11 [font-family:'Inter',Helvetica] font-normal text-[#283b30] text-xs tabular-nums"
             >
               {percent}%
             </button>
@@ -545,7 +549,7 @@ export const FamilyTreeCanvasSection = ({
               onClick={() => zoomAround(view.scale * ZOOM_STEP)}
               disabled={view.scale >= MAX_SCALE}
               aria-label="Zoom in"
-              className="relative w-4 h-4 disabled:opacity-40"
+              className={`relative w-4 h-4 disabled:opacity-40 ${zoomHitAreaClass}`}
             >
               <img
                 className="absolute w-[84.17%] h-[84.17%] top-[15.83%] left-[15.83%]"
