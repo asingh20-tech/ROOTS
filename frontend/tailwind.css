@@ -168,6 +168,11 @@
     transform: translateY(4px);
   }
 }
+/* Clip the mobile tree toolbar during expansion. Menus can overflow afterward. */
+@keyframes roots-toolbar-reveal {
+  from, to { overflow: hidden; }
+}
+
 /* Pressable controls give instant feedback. */
 .roots-press {
   transition:
