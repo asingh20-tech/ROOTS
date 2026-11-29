@@ -260,6 +260,7 @@ export const ChangeRequestModalSection = ({
   return (
     <div
       aria-labelledby="request-change-title"
+      aria-describedby="request-change-description"
       aria-modal="true"
       className="relative mx-auto my-12 flex w-[calc(100%-2rem)] max-w-[1160px] flex-col items-start gap-6 overflow-hidden rounded-[20px] border border-solid border-[#dedcd2] bg-[#fffdf9] p-8 shadow-[0px_18px_48px_#3444321f]"
       role="dialog"
@@ -272,7 +273,7 @@ export const ChangeRequestModalSection = ({
           >
             Request a change
           </h1>
-          <p className="[font-family:'Inter',Helvetica] text-sm leading-[21px] text-[#7b8177]">
+          <p id="request-change-description" className="[font-family:'Inter',Helvetica] text-sm leading-[21px] text-[#7b8177]">
             Submit family information for the Tree Owner to review before it is
             added to the tree.
           </p>

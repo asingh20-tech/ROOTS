@@ -9,6 +9,15 @@
   textarea {
     @apply appearance-none bg-transparent border-0 outline-none;
   }
+  /* The reset above removes the browser focus ring; keep a visible one for
+     keyboard users on controls that don't style their own. Mouse clicks don't
+     match :focus-visible on buttons and links, so nothing changes visually for
+     them. Dark mode recolours it (theme.css :focus-visible). :where() keeps
+     specificity low so components' own focus styles still win. */
+  :where(button, a[href], summary, [tabindex]):focus-visible {
+    outline: 2px solid rgb(var(--roots-forest));
+    outline-offset: 2px;
+  }
 }
 
 /* ------------------------------------------------------------------ */

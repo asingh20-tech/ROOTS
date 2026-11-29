@@ -56,6 +56,7 @@ const TreeSwitcher = ({ treeId }: { treeId: number }) => {
   const [trees, setTrees] = useState<FamilyTree[] | null>(null);
   const [error, setError] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const listId = useId();
 
   // A rename or delete elsewhere makes the cached list stale (FR-23).
   useEffect(() => onTreesChanged(() => setTrees(null)), []);
@@ -93,8 +94,8 @@ const TreeSwitcher = ({ treeId }: { treeId: number }) => {
       <button
         type="button"
         aria-label="Switch family tree"
-        aria-haspopup="true"
         aria-expanded={open}
+        aria-controls={open ? listId : undefined}
         onClick={() => setOpen((value) => !value)}
         className="roots-press relative flex w-11 h-11 items-center justify-center rounded-lg hover:bg-[#f0ede4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#355b43]"
       >
@@ -108,7 +109,7 @@ const TreeSwitcher = ({ treeId }: { treeId: number }) => {
         </span>
       </button>
       {open && (
-        <div className="roots-menu absolute left-0 top-12 z-20 w-[min(280px,calc(100vw-2rem))] rounded-xl [--roots-menu-origin:top_left] border border-[#dedcd2] bg-white py-2 shadow-[0px_12px_32px_#3444321f] [font-family:'Inter',Helvetica]">
+        <div id={listId} className="roots-menu absolute left-0 top-12 z-20 w-[min(280px,calc(100vw-2rem))] rounded-xl [--roots-menu-origin:top_left] border border-[#dedcd2] bg-white py-2 shadow-[0px_12px_32px_#3444321f] [font-family:'Inter',Helvetica]">
           <p className="px-4 pb-2 pt-1 text-[11px] font-semibold uppercase tracking-[0.5px] text-[#7b8177]">
             Your family trees
           </p>
