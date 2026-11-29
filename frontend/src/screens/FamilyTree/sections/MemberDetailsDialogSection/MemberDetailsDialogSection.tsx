@@ -8,16 +8,19 @@
 import {
   ChangeEvent,
   KeyboardEvent as ReactKeyboardEvent,
+  MouseEvent as ReactMouseEvent,
   useEffect,
   useRef,
   useState,
 } from "react";
+import { MemberPhoto } from "../../../../components/MemberPhoto/MemberPhoto";
 import { ApiError, firstErrorMessage } from "../../../../services/api";
 import {
   DOCUMENT_ACCEPT,
   FamilyMember,
   FamilyMemberDetail,
   Gender,
+  MemberDocument,
   PHOTO_ACCEPT,
   Relationship,
   checkUpload,
@@ -84,6 +87,8 @@ const errorText = (error: unknown, fallback: string) =>
     ? firstErrorMessage(error.fieldErrors) ?? error.message
     : fallback;
 
+const DOCUMENT_MISSING = "This document is currently unavailable. It may need to be uploaded again.";
+
 const smallButton =
   "roots-press inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#dedcd2] bg-white px-4 [font-family:'Inter',Helvetica] text-[13px] font-semibold text-[#283b30] hover:bg-[#f6f4ee] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#355b43] disabled:cursor-not-allowed disabled:opacity-50";
 const solidButton =
@@ -147,6 +152,8 @@ export const MemberDetailsDialogSection = ({
   const [mediaError, setMediaError] = useState("");
   const [mediaNotice, setMediaNotice] = useState("");
   const [confirmDocId, setConfirmDocId] = useState<number | null>(null);
+  // Documents whose stored file is confirmed gone (checked only when opened).
+  const [missingDocIds, setMissingDocIds] = useState<number[]>([]);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
@@ -170,6 +177,7 @@ export const MemberDetailsDialogSection = ({
     setMediaError("");
     setMediaNotice("");
     setConfirmDocId(null);
+    setMissingDocIds([]);
   }, [member.id]);
 
   useEffect(() => {
@@ -255,6 +263,33 @@ export const MemberDetailsDialogSection = ({
     );
   };
 
+  // Check the file before showing it, so a missing one gets a clear message
+  // instead of an error page in a new tab. The tab opens during the click so
+  // pop-up blockers allow it, then follows the file or closes again.
+  const openDocument = async (event: ReactMouseEvent<HTMLAnchorElement>, document: MemberDocument) => {
+    event.preventDefault();
+    setMediaError("");
+    const tab = window.open("", "_blank");
+    if (tab) tab.opener = null;
+    try {
+      const response = await fetch(document.url, { method: "HEAD", credentials: "include" });
+      if (response.ok) {
+        if (tab) tab.location.href = document.url;
+        else window.location.assign(document.url);
+        return;
+      }
+      tab?.close();
+      if (response.status === 404) {
+        setMissingDocIds((ids) => (ids.includes(document.id) ? ids : [...ids, document.id]));
+      } else {
+        setMediaError("We couldn't open this document right now. Please try again.");
+      }
+    } catch {
+      tab?.close();
+      setMediaError("We couldn't reach the server. Check your connection and try again.");
+    }
+  };
+
   const shown = detail ?? member;
   const dates = lifeSpan(shown);
   const connections = familyConnections(member.id, members, relationships);
@@ -311,21 +346,19 @@ export const MemberDetailsDialogSection = ({
         <div className="flex flex-col gap-6 md:flex-row md:items-start">
           <aside className="flex w-full flex-col gap-5 md:w-[344px] md:shrink-0">
             <section className="flex flex-col items-center gap-5 rounded-2xl border border-solid border-[#dedcd2] bg-[#fffdf9] p-5 sm:p-7">
-              {shown.photo_url ? (
-                <img
-                  key={`${shown.photo_url}-${shown.version}`}
-                  className="w-32 h-32 rounded-[100px] object-cover"
-                  alt={`${shown.full_name} portrait`}
-                  src={shown.photo_url}
-                />
-              ) : (
-                <span
-                  className="flex w-32 h-32 items-center justify-center rounded-[100px] bg-[#ece9e0] [font-family:'Lora',Helvetica] text-[40px] text-[#617b58]"
-                  aria-hidden="true"
-                >
-                  {initialsOf(shown)}
-                </span>
-              )}
+              <MemberPhoto
+                member={shown}
+                className="w-32 h-32 rounded-[100px] object-cover"
+                alt={`${shown.full_name} portrait`}
+                fallback={
+                  <span
+                    className="flex w-32 h-32 items-center justify-center rounded-[100px] bg-[#ece9e0] [font-family:'Lora',Helvetica] text-[40px] text-[#617b58]"
+                    aria-hidden="true"
+                  >
+                    {initialsOf(shown)}
+                  </span>
+                }
+              />
               {ownerActions && (
                 <div className="flex flex-wrap justify-center gap-2">
                   <input
@@ -545,6 +578,11 @@ export const MemberDetailsDialogSection = ({
                     {formatSize(document.file_size)} · Uploaded{" "}
                     {new Date(document.uploaded_at).toLocaleDateString()}
                   </p>
+                  {missingDocIds.includes(document.id) && (
+                    <p role="alert" className="[font-family:'Inter',Helvetica] text-[13px] text-[#8a3f2c]">
+                      {DOCUMENT_MISSING}
+                    </p>
+                  )}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {confirmDocId === document.id ? (
@@ -576,6 +614,7 @@ export const MemberDetailsDialogSection = ({
                         href={document.url}
                         target="_blank"
                         rel="noreferrer"
+                        onClick={(event) => void openDocument(event, document)}
                         className="roots-press inline-flex min-h-11 items-center rounded-lg border border-solid border-[#dedcd2] px-4 [font-family:'Inter',Helvetica] font-semibold text-[#355b43] text-[13px] hover:bg-[#f6f4ee] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#355b43]"
                       >
                         Open<span className="sr-only"> {document.name} (opens in a new tab)</span>

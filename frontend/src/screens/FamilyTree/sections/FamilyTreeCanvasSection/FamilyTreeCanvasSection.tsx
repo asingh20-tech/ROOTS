@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { MemberPhoto } from "../../../../components/MemberPhoto/MemberPhoto";
 import type { FamilyMember, Relationship } from "../../../../services/trees";
 import {
   EdgeKind,
@@ -433,20 +434,18 @@ export const FamilyTreeCanvasSection = ({
                   } ${foundId === member.id ? "roots-node-found" : ""}`}
                   style={{ top: y, left: x }}
                 >
-                  {member.photo_url ? (
-                    <img
-                      className="relative w-10 h-10 object-cover rounded-[100px]"
-                      alt=""
-                      draggable={false}
-                      src={member.photo_url}
-                    />
-                  ) : (
-                    <span className="flex w-10 h-10 shrink-0 items-center justify-center relative bg-[#ece9e0] rounded-[100px] overflow-hidden">
-                      <span className="relative w-fit [font-family:'Lora',Helvetica] font-normal text-[#617b58] text-[15px] tracking-[0] leading-[normal]">
-                        {initialsOf(member)}
+                  <MemberPhoto
+                    member={member}
+                    className="relative w-10 h-10 object-cover rounded-[100px]"
+                    alt=""
+                    fallback={
+                      <span className="flex w-10 h-10 shrink-0 items-center justify-center relative bg-[#ece9e0] rounded-[100px] overflow-hidden">
+                        <span className="relative w-fit [font-family:'Lora',Helvetica] font-normal text-[#617b58] text-[15px] tracking-[0] leading-[normal]">
+                          {initialsOf(member)}
+                        </span>
                       </span>
-                    </span>
-                  )}
+                    }
+                  />
                   <span className="relative self-stretch line-clamp-2 break-words [font-family:'Inter',Helvetica] font-semibold text-[#283b30] text-[13px] text-center tracking-[0] leading-[17px]">
                     {member.full_name}
                   </span>
