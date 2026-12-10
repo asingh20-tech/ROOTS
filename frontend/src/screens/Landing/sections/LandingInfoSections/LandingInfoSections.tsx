@@ -394,6 +394,28 @@ export const LandingInfoSections = ({ onCreateTree }: LandingInfoSectionsProps):
           generations that follow.
         </p>
       </div>
+      <nav
+        aria-label="Resources"
+        className="mx-auto mt-6 flex max-w-[1160px] flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[14px] sm:justify-start"
+      >
+        <span className="roots-label tracking-[2.5px]">Resources</span>
+        <a
+          href="https://github.com/asingh20-tech/ROOTS/tree/main/frontend/static/licenses"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-roots-muted underline underline-offset-4 hover:text-roots-ink"
+        >
+          Licenses
+        </a>
+        <a
+          href="https://github.com/asingh20-tech/ROOTS"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-roots-muted underline underline-offset-4 hover:text-roots-ink"
+        >
+          GitHub
+        </a>
+      </nav>
     </footer>
   </>
 );
